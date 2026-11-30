@@ -1,9 +1,10 @@
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 import sklearn
 
 from lir.algorithms.isotonic_regression import IsotonicCalibrator
+from lir.algorithms.llr_overestimation import calc_llr_overestimation
 from lir.data.models import LLRData
 from lir.util import Xy_to_Xn, logodds_to_odds
 
@@ -125,6 +126,31 @@ def cllr_cal(llr_data: LLRData, h1_weight: float = 0.5) -> float:
     cllr_val = cllr(llr_data, h1_weight)
 
     return cllr_val - cllr_min_val
+
+
+def llr_misestimation(llrs: np.ndarray, y: np.ndarray, **kwargs: Any) -> float:
+    """
+    Calculate the LLR-misestimation: the mean absolute value of the LLR-overestimation.
+
+    Parameters
+    ----------
+    llrs : np.ndarray
+        Array of log-likelihood ratios.
+    y : np.ndarray
+        Array of labels (`1` for H1 and `0` for H2).
+    **kwargs : Any
+        Additional keyword arguments forwarded to `calc_llr_overestimation`.
+
+    Returns
+    -------
+    float
+        Mean absolute value of the LLR-overestimation, or `np.nan` when unavailable.
+    """
+    _, _, _, misestimation = calc_llr_overestimation(llrs, y, **kwargs)
+    if misestimation is not None:
+        return misestimation
+    else:
+        return np.nan
 
 
 def llr_upper_bound(llrs: LLRData) -> float | None:

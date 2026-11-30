@@ -43,4 +43,4 @@ Prefix the PR description with: "This pull request is AI-generated and awaiting 
 
 Link it to the issue with the text: "resolves #NUMBER".
 
-Request a review from the issue owner.
+Request a review from the issue owner by assigning a reviewer in Github.

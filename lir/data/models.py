@@ -316,7 +316,8 @@ class InstanceData(BaseModel, ABC):
         """
         Compare these instance data to another class.
 
-        Returns True iff:
+        Returns ``True`` iff:
+
         - `other` has the same class
         - `other` has the same fields
         - all fields have the same type
@@ -626,16 +627,14 @@ class PairedFeatureData(FeatureData):
 
     Attributes
     ----------
-    - n_trace_instances: the number of trace instances in each pair
-    - n_ref_instances: the number of reference instances in each pair
-    - features: the features of all instances in the pair, with pairs along the first dimension, and instances along the
-        second
-    - source_ids: the source ids of the trace and reference instances of each pair, a 2-dimensional array with two
-        columns
-    - features_trace: the features of the trace instances
-    - features_ref: the features of the reference instances
-    - source_ids_trace: the source ids of the trace instances
-    - source_ids_ref: the source ids of the reference instances
+    n_trace_instances : int
+        The number of trace instances in each pair.
+    n_ref_instances : int
+        The number of reference instances in each pair.
+    features : np.ndarray
+        The features of all instances in the pair, with pairs along the first dimension and instances along the second.
+    source_ids : np.ndarray | None
+        The source ids of the trace and reference instances of each pair; a 2-dimensional array with two columns.
     """
 
     n_trace_instances: int
@@ -737,11 +736,16 @@ class LLRData(FeatureData):
 
     Attributes
     ----------
-    - llrs: 1-dimensional numpy array of LLR values
-    - has_intervals: indicate whether the LLR's have intervals
-    - llr_intervals: numpy array of LLR values of dimensions (n, 2), or `None` if the LLR's have no intervals
-    - llr_upper_bound: upper bound applied to the LLRs, or `None` if no upper bound was applied
-    - llr_lower_bound: lower bound applied to the LLRs, or `None` if no lower bound was applied
+    llrs : np.ndarray
+        1-dimensional array of LLR values.
+    has_intervals : bool
+        Indicate whether the LLRs have intervals.
+    llr_intervals : np.ndarray | None
+        Array of LLR interval values of dimensions ``(n, 2)``, or `None` if the LLRs have no intervals.
+    llr_upper_bound : float | None
+        Upper bound applied to the LLRs, or `None` if no upper bound was applied.
+    llr_lower_bound : float | None
+        Lower bound applied to the LLRs, or `None` if no lower bound was applied.
     """
 
     llr_upper_bound: float | None = None

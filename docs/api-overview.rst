@@ -54,12 +54,12 @@ supports slicing.
 This example uses :class:`~lir.FeatureData`. There can be other types of datasets, be it numeric features, scores, LLRs,
 or something else, but the base class for all datasets is :class:`~lir.InstanceData`.
 
-Specialized sub classes are:
+Specialized subclasses are:
 
-- :class:`~lir.FeatureData`, for instances which has numerical features (sub class of :class:`lir.InstanceData`);
-- :class:`~lir.PairedFeatureData`, for pairs of instances that have numerical features (sub class
-  of :class:`~lir.FeatureData`);
-- :class:`~lir.LLRData`, for LLRs, with or without intervals (sub class of :class:`~lir.FeatureData`).
+- :class:`~lir.FeatureData`, for instances that have numerical features (a subclass of :class:`~lir.InstanceData`);
+- :class:`~lir.PairedFeatureData`, for pairs of instances that have numerical features (a subclass of
+  :class:`~lir.FeatureData`);
+- :class:`~lir.LLRData`, for LLRs, with or without intervals (a subclass of :class:`~lir.FeatureData`).
 
 
 Loading data
@@ -201,8 +201,8 @@ An LR system may have multiple modules or pipelines as its arguments, each of wh
 a score-based LR system has a preprocessing module, to process single instances, and a comparing module or pipeline, to
 calculate LLRs for the pairs.
 
-The :class:`~lir.transform.pipeline.Pipeline` class accepts any LiR module scikit-learn transformer, scikit-learn
-estimator, or even other pipelines as its modules, as long as the module can work with the data.
+The :class:`~lir.transform.pipeline.Pipeline` class accepts LiR modules, scikit-learn transformers, scikit-learn
+estimators, or even other pipelines as its modules, as long as the module can work with the data.
 
 For example, the `StandardScaler`_ transforms the data to have mean = 0 and standard deviation = 1.
 
@@ -304,8 +304,8 @@ we have to deal with multiple train/test splits.
         ax.lr_histogram(llrs, bins=100)
 
 
-This time, we have twice as much test data altogether, because each pair appears in one of the test sets. Results should
-look similar compared to the train/test split.
+This time, we have twice as much test data altogether, because every pair appears in exactly one of the five test
+sets. Results should look similar compared to the train/test split.
 
 Is this an adequate LR system?
 

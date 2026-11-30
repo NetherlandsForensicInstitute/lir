@@ -38,7 +38,7 @@ To run this experiment, save this snippet as ``config.yaml`` and run it with the
 
 .. code-block:: bash
 
-    lir run config.yaml
+    lir config.yaml
 
 Step 2: implement cosine similarity
 -----------------------------------
@@ -70,9 +70,9 @@ Try running the above example in LiR. If it does not work, make sure the Python 
 Step 3: add parameters
 ----------------------
 
-Our cosine similarity component works without any parameters. For the sake of it, we will add a parameter to control
-whether the cosine similarity should be squared or not.
-We extend the ``CosineSimilarity`` class by adding an  ``__init__`` method that takes a boolean parameter:
+Our cosine similarity component works without any parameters. To illustrate how parameters work, we will add a
+parameter to control whether the cosine similarity should be squared or not.
+We extend the ``CosineSimilarity`` class by adding an ``__init__`` method that takes a boolean parameter:
 
 .. literalinclude:: snippets/py/cosine_similarity.py
     :language: python
@@ -103,7 +103,7 @@ We take care that the function:
 - is marked as a configuration parser with the :deco:`~lir.config.config_parser` decorator.
 
 The output directory passed to the configuration parser may be affected by higher level components. For example, the
-configuration parser for an experiment receives a sub directory of the top level output directory for that specific
+configuration parser for an experiment receives a subdirectory of the top level output directory for that specific
 experiment. If the experiment has multiple runs, the LR system modules receive an output directory for the run.
 
 .. literalinclude:: snippets/py/cosine_similarity.py
@@ -118,7 +118,7 @@ Please refer to the API documentation for more information on dealing with :clas
 
 .. code-block:: bash
 
-    lir run minimal-single-run-with-cosim-parser.yaml
+    lir minimal-single-run-with-cosim-parser.yaml
 
 .. jupyter-execute::
     :hide-code:
@@ -181,7 +181,7 @@ Other components can be added in a similar way, by creating a function with the 
 A data provider to read from a database
 ---------------------------------------
 
-We will create a data provider that obtains its data from a Sqlite database.
+We will create a data provider that obtains its data from a SQLite database.
 
 Before writing the component, we create and populate a database with dummy values.
 
@@ -202,13 +202,14 @@ Before writing the component, we create and populate a database with dummy value
 
 
 Now that we have the database, we create a data provider component to read from it.
-The recommended way to do it, is to define a function that returns the data, and decorate it with :deco:`~lir.config.data.data_provider`:
+The recommended way to do this is to define a function that returns the data, and decorate it with :deco:`~lir.config.data.data_provider`:
 
 .. literalinclude:: snippets/py/sqlite_reader.py
     :language: python
 
 
-Alternatively, we may define a :class:`~lir.DataProvider` class. If its ``__init__`` method requires no parameters or atomic parameters only, like here, it can be used directly.
+Alternatively, we may define a :class:`~lir.DataProvider` class. If its ``__init__`` method requires no parameters, or
+only atomic parameters (as here), it can be used directly.
 Otherwise, we'll have to use :deco:`~lir.config.config_parser`:
 
 .. literalinclude:: snippets/py/sqlite_reader_alt.py

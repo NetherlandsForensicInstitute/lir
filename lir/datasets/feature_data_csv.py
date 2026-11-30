@@ -150,7 +150,10 @@ class FeatureDataCsvParser(DataProvider):
     fold_assignment_column : str | None
         Column name containing predefined fold assignments (each fold has a unique string identifier).
     extra_fields : list[ExtraField] | None
-        Optional extra fields to parse from each row.
+        Optional extra fields to parse from each row. Each entry is either the name of a column to copy as-is, or a
+        mapping with the keys `column` (the column name, required), `name` (the field name on the resulting instance
+        data, defaults to the column name) and `cell_type` (`'int'`, `'float'` or `'str'`, defaults to `'str'`).
+        The extra fields are available as attributes on the resulting :class:`~lir.InstanceData` objects.
     ignore_columns : list[str] | None
         Column names ignored when extracting features. This attribute is ignored if `feature_columns` is available.
     head : int | None
@@ -179,8 +182,9 @@ class FeatureDataCsvParser(DataProvider):
     .. code-block:: yaml
 
         data:
-          provider: parse_features_from_csv_file
-            path: path/to/file.csv
+          provider:
+            method: parse_features_from_csv_file
+            file: path/to/file.csv
             source_id_column: source_id
             ignore_columns:
               - name_of_an_irrelevant_column
@@ -188,12 +192,43 @@ class FeatureDataCsvParser(DataProvider):
     .. code-block:: yaml
 
         data:
-          provider: parse_features_from_csv_url
+          provider:
+            method: parse_features_from_csv_url
             url: https://raw.githubusercontent.com/NetherlandsForensicInstitute/elemental_composition_glass/refs/heads/main/training.csv
             source_id_column: Item
             ignore_columns:
               - id
               - Piece
+
+    Extra fields are parsed into additional attributes on the resulting instance data. This is useful to keep
+    related metadata, such as an instance identifier or a category label, available alongside the features. Each
+    entry in `extra_fields` is either the name of a column to copy as-is, or a mapping with the keys `column`, `name`
+    and `cell_type`:
+
+    .. code-block:: yaml
+
+        data:
+          provider:
+            method: parse_features_from_csv_file
+            file: path/to/file.csv
+            source_id_column: source_id
+            feature_columns:
+              - feature1
+              - feature2
+            extra_fields:
+              - note                     # field `note`, copied as a string
+              - column: weight           # column `weight` ...
+                name: my_weight          # ... becomes field `my_weight` ...
+                cell_type: int           # ... with integer values
+
+    The resulting instance data has extra fields `note` and `my_weight` in addition to the standard fields
+    `hypothesis`, `source_ids` and `features`:
+
+    .. code-block:: python
+
+        instances = parser.get_instances()
+        print(instances.note)       # e.g. ['sherlock', 'holmes', ...]
+        print(instances.my_weight)  # e.g. [10, 12, ...]
     """
 
     def __init__(

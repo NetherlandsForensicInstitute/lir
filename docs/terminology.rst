@@ -1,8 +1,8 @@
 Terminology
 ===========
 
-- **lr system**: An algorithm to calculate likelihood ratios.
-- **lr system architecture**: A way to compose an LR system, e.g. feature based, specific source, etc.
+- **LR system**: An algorithm to calculate likelihood ratios.
+- **LR system architecture**: A way to compose an LR system, e.g. feature based, specific source, etc.
 - **source**: Something that can generate instances, or where instances are derived from. This is typically the level
   relevant to the forensic question and the hypotheses. **Examples**: a glass pane, a person whose face may be pictured, a
   speaker of the voice, a shoe.
@@ -20,8 +20,8 @@ Terminology
 - **binary data**: A data set with exactly two different labels, for specific source evaluation (e.g. H1, H2).
 - **multiclass data**: A data set with an arbitrary number of labels, for common source evaluation or for reduction to
   binary data for specific source evaluation.
-- **data strategy**: The way in which the data are assigned to different applications (validation, calibration, etc.) within the lr system. Well known strategies are train/test split, cross-validation, leave-one-out.
+- **data strategy**: The way in which the data are assigned to different applications (validation, calibration, etc.) within the LR system. Well known strategies are train/test split, cross-validation, leave-one-out.
 - **data provider**: A method for making a data set available, e.g. by reading from disk and processing it.
-- **run**: Calculations for an lr system on a specific data set, as part of an experiment.
-- **experiment**: A series of one or more runs to calculate lrs, to measure system performance, to evaluate the effect of varying system parameters, or to optimize system parameters.
+- **run**: Calculations for an LR system on a specific data set, as part of an experiment.
+- **experiment**: A series of one or more runs to calculate LRs, to measure system performance, to evaluate the effect of varying system parameters, or to optimize system parameters.
 - **experiment strategy**: A strategy for specifying system parameter values, e.g. single run, grid search, etc.

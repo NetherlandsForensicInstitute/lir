@@ -42,11 +42,12 @@ def test_llr_overlap_metric():
 
     # big more-discriminating system
     rng = np.random.default_rng(42)
-    lr_h1 = np.exp(rng.normal(+2*lnlr_mean, np.sqrt(2)*lnlr_sigma, 1000))
-    lr_h2 = np.exp(rng.normal(-2*lnlr_mean, np.sqrt(2)*lnlr_sigma, 1000))
+    lr_h1 = np.exp(rng.normal(+2 * lnlr_mean, np.sqrt(2) * lnlr_sigma, 1000))
+    lr_h2 = np.exp(rng.normal(-2 * lnlr_mean, np.sqrt(2) * lnlr_sigma, 1000))
     llrs = np.log10(np.concatenate((lr_h1, lr_h2)))
     y = np.concatenate((np.ones(len(lr_h1)), np.zeros(len(lr_h2))))
     np.testing.assert_almost_equal(0.0334068, llr_overlap(llrs, y, seed=42))
+
 
 def test_llr_overlap_interval():
     lnlr_mean = np.log(10**2)
@@ -74,8 +75,8 @@ def test_llr_overlap_interval():
 
     # big more-discriminating system
     rng = np.random.default_rng(42)
-    lr_h1 = np.exp(rng.normal(+2*lnlr_mean, np.sqrt(2)*lnlr_sigma, 1000))
-    lr_h2 = np.exp(rng.normal(-2*lnlr_mean, np.sqrt(2)*lnlr_sigma, 1000))
+    lr_h1 = np.exp(rng.normal(+2 * lnlr_mean, np.sqrt(2) * lnlr_sigma, 1000))
+    lr_h2 = np.exp(rng.normal(-2 * lnlr_mean, np.sqrt(2) * lnlr_sigma, 1000))
     llrs = np.log10(np.concatenate((lr_h1, lr_h2)))
     y = np.concatenate((np.ones(len(lr_h1)), np.zeros(len(lr_h2))))
     llr_overlap_interval = calc_llr_overlap(llrs, y, seed=42)[1]

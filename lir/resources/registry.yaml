@@ -49,7 +49,7 @@ modules:
   select_instances: lir.transform.select_instances.parse_select_instances
 
   # transformations
-  standard_scaler: sklearn.preprocessing.StandardScaler
+  standard_scaler: lir.transform.StandardScalerTransformer
   probabilities_to_odds: lir.util.probability_to_odds
   probabilities_to_logodds: lir.util.probability_to_logodds
 

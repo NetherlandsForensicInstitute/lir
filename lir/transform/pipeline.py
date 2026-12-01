@@ -195,9 +195,11 @@ class LoggingPipeline(Pipeline):
       test set
     - ``label``: the hypothesis label
 
-    In addition, there may be columns for the input features and output of individual steps. These columns are named
-    ``featuresI`` for input features or ``stepnameI`` for step output, where ``stepname`` is replaced by the name of the
-    step, and ``I`` refers to the index of the feature value.
+    In addition, there may be columns for the input features and output of individual steps. If the feature names are
+    available (see :attr:`~lir.data.models.FeatureData.feature_names`), the columns are named ``features.NAME`` for
+    input features or ``stepname.NAME`` for step output, where ``NAME`` is the feature name. For paired features, the
+    index within the pair is included as well, e.g. ``features.0.NAME``. Without feature names, the columns are named
+    ``features.I`` or ``stepname.I``, where ``I`` refers to the index of the feature value.
 
     Parameters
     ----------
@@ -236,6 +238,32 @@ class LoggingPipeline(Pipeline):
         self.include_input = include_input
         self.n_batches = 0
 
+    @staticmethod
+    def _add_features(csv_builder: DataFileBuilderCsv, instances: FeatureData, header_prefix: str) -> None:
+        """
+        Add the features of `instances` as columns to the csv builder.
+
+        If the feature names are available, the column headers are ``prefix.name``, e.g. ``features.K39``. For
+        higher-dimensional features (e.g. paired data), the features are also numbered by their other dimensions, e.g.
+        ``prefix.0.name``, where ``0`` is the index within the pair. Otherwise, all columns are numbered as
+        ``prefix.index``.
+
+        Parameters
+        ----------
+        csv_builder : DataFileBuilderCsv
+            CSV builder used to accumulate logged output.
+        instances : FeatureData
+            Instance data containing the features to be logged.
+        header_prefix : str
+            Prefix used for generated header names, typically the name of the pipeline step.
+        """
+        names = instances.feature_names
+        if names is None:
+            csv_builder.add_column(instances.features, header_prefix)
+        else:
+            last_dim = instances.features.ndim - 1
+            csv_builder.add_column(instances.features, header_prefix, {last_dim: [f'.{name}' for name in names]})
+
     def apply(self, instances: InstanceData) -> InstanceData:
         """
         Apply the pipeline to the incoming instances.
@@ -265,7 +293,7 @@ class LoggingPipeline(Pipeline):
         # add columns: features
         if self.include_input or (self.include_input is None and isinstance(instances, FeatureData)):
             instances = check_type(FeatureData, instances, message='expected FeatureData as pipeline input')
-            csv_builder.add_column(instances.features, 'features')
+            self._add_features(csv_builder, instances, 'features')
 
         try:
             # add columns for the output of each step
@@ -281,8 +309,7 @@ class LoggingPipeline(Pipeline):
                     instances = check_type(
                         FeatureData, instances, message=f'expected FeatureData as output of pipeline step {module_name}'
                     )
-                    header = getattr(instances, 'header', None) or module_name
-                    csv_builder.add_column(instances.features, header)
+                    self._add_features(csv_builder, instances, module_name)
 
             # add columns for extra fields
             for field in self.include_fields:

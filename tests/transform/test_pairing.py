@@ -284,3 +284,13 @@ class TestPairing(unittest.TestCase):
 
         assert np.all(pairs1.features == pairs2.features), 'same seed, same X pairs'
         assert np.any(pairs1.features != pairs3.features), 'different seed, different X pairs'
+
+
+def test_pairing_keeps_feature_names():
+    instances = FeatureData(
+        features=np.arange(12, dtype=float).reshape(6, 2),
+        feature_names=['K39', 'Pb208'],
+        source_ids=np.array(['a', 'a', 'b', 'b', 'c', 'c']),
+    )
+    assert SourcePairing().pair(instances).feature_names == ['K39', 'Pb208']
+    assert InstancePairing().pair(instances).feature_names == ['K39', 'Pb208']

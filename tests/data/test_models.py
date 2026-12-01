@@ -77,6 +77,59 @@ def test_feature_data():
         FeatureData(features=np.array(['1'] * 10), hypothesis=np.ones((10,)))
 
 
+def test_feature_data_feature_names():
+    FeatureData(features=np.ones((10, 2)), feature_names=['a', 'b'])
+
+    # number of feature names must match the number of feature columns
+    with pytest.raises(ValidationError):
+        FeatureData(features=np.ones((10, 2)), feature_names=['a', 'b', 'c'])
+
+    # feature names refer to the last dimension of the features, also for paired data
+    assert PairedFeatureData(
+        features=np.ones((10, 2, 2)), n_trace_instances=1, n_ref_instances=1, feature_names=['a', 'b']
+    ).feature_names == ['a', 'b']
+    with pytest.raises(ValidationError):
+        PairedFeatureData(features=np.ones((10, 2, 2)), n_trace_instances=1, n_ref_instances=1, feature_names=['a'])
+
+    # feature names are preserved when slicing instances
+    instances = FeatureData(features=np.ones((10, 2)), feature_names=['a', 'b'])
+    assert instances[:5].feature_names == ['a', 'b']
+
+    # feature names are preserved when concatenating equal feature names
+    assert concatenate_instances(instances, instances).feature_names == ['a', 'b']
+
+    # concatenating different feature names drops the feature names
+    assert (
+        concatenate_instances(instances, FeatureData(features=np.ones((10, 2)), feature_names=['c', 'd'])).feature_names
+        is None
+    )
+
+    # replacing features drops the feature names by default, even if the number of columns is unchanged
+    assert instances.replace(features=np.ones((10, 2))).feature_names is None
+    assert instances.replace_as(FeatureData, features=np.ones((10, 2))).feature_names is None
+    assert instances.apply(np.flip, axis=1).feature_names is None
+    assert instances.replace(features=np.ones((10, 1))).feature_names is None
+
+    # ...unless they are explicitly kept
+    kept = instances.replace(features=np.ones((10, 2)), keep_feature_names=True)
+    assert kept.feature_names == ['a', 'b']
+    kept = instances.replace_as(FeatureData, features=np.ones((10, 2)), keep_feature_names=True)
+    assert kept.feature_names == ['a', 'b']
+
+    # keeping names requires the same number of feature columns
+    with pytest.raises(ValueError):
+        instances.replace(features=np.ones((10, 1)), keep_feature_names=True)
+    with pytest.raises(ValueError):
+        instances.replace(features=np.ones((10, 3)), keep_feature_names=True)
+    with pytest.raises(ValueError):
+        instances.replace(features=np.ones((10, 2, 1)), keep_feature_names=True)
+    with pytest.raises(ValueError):
+        instances.replace_as(LLRData, features=np.ones((10, 1)), keep_feature_names=True)
+
+    # an explicit feature_names value takes precedence
+    assert instances.replace(features=np.ones((10, 2)), feature_names=['x', 'y']).feature_names == ['x', 'y']
+
+
 def test_concatenate():
     data = FeatureData(features=np.ones((10, 2)))
     assert concatenate_instances(data, data) == FeatureData(features=np.ones((20, 2)))

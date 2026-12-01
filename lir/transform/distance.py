@@ -40,7 +40,12 @@ class ElementWiseDifference(Transformer):
                 f' found: n_ref_instances={instances.n_ref_instances}, n_trace_instances={instances.n_trace_instances}'
             )
 
-        return instances.replace_as(FeatureData, features=np.abs(instances.features[:, 0] - instances.features[:, 1]))
+        # each output column is still the difference of the same element, so the feature names are kept
+        return instances.replace_as(
+            FeatureData,
+            features=np.abs(instances.features[:, 0] - instances.features[:, 1]),
+            keep_feature_names=True,
+        )
 
 
 def _to_feature_differences(instances: InstanceData) -> FeatureData:

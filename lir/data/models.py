@@ -89,20 +89,21 @@ class InstanceData(BaseModel, ABC):
 
     This class imposes no restrictions on the actual instance data. Sub class implementations will specialize in
     particular data types.
-
-    Attributes
-    ----------
-    - `hypothesis`: The hypothesis labels of the instances, as a 1-dimensional array with one value per instance, can
-      be either 0 or 1.
-    - `source_ids`: The ids of all sources that contributed to the instances. Each instance is from a single source,
-      except if it is a pair, in which case it has two sources. The source ids is either a 1-dimensional array or a
-      2-dimensional array with two columns.
     """
 
     model_config = ConfigDict(frozen=True, extra='allow', arbitrary_types_allowed=True)
 
     hypothesis: Annotated[np.ndarray | None, AfterValidator(_validate_hypothesis)] = None
+    """
+    The hypothesis labels of the instances, as a 1-dimensional array with one value per instance, can be either 0 or 1.
+    """
+
     source_ids: Annotated[np.ndarray | None, AfterValidator(_validate_source_ids)] = None
+    """
+    The ids of all sources that contributed to the instances. Each instance is from a single source, except if it is a
+    pair, in which case it has two sources. The source ids is either a 1-dimensional array or a 2-dimensional array
+    with two columns.
+    """
 
     @model_validator(mode='before')
     @classmethod
@@ -561,13 +562,10 @@ class FeatureData(InstanceData):
     instance and one or more feature columns.
 
     More than 2 dimensions may be used for paired data, see `PairedFeatureData`.
-
-    Attributes
-    ----------
-    - features: an array of instance features, with one row per instance
     """
 
     features: Annotated[np.ndarray, AfterValidator(_validate_features)]
+    """An array of instance features, with one row per instance."""
 
     def __len__(self) -> int:
         return self.features.shape[0]
@@ -624,21 +622,13 @@ class PairedFeatureData(FeatureData):
     - the features are along the third dimension onward.
 
     The `source_ids`, if available, must have two values for each item, i.e. 2 columns.
-
-    Attributes
-    ----------
-    n_trace_instances : int
-        The number of trace instances in each pair.
-    n_ref_instances : int
-        The number of reference instances in each pair.
-    features : np.ndarray
-        The features of all instances in the pair, with pairs along the first dimension and instances along the second.
-    source_ids : np.ndarray | None
-        The source ids of the trace and reference instances of each pair; a 2-dimensional array with two columns.
     """
 
     n_trace_instances: int
+    """The number of trace instances in each pair."""
+
     n_ref_instances: int
+    """The number of reference instances in each pair."""
 
     @property
     def features_trace(self) -> np.ndarray:
@@ -733,23 +723,13 @@ class LLRData(FeatureData):
       confidence intervals.
 
     The values are also accessible by the attributes `llrs` and `llr_intervals`.
-
-    Attributes
-    ----------
-    llrs : np.ndarray
-        1-dimensional array of LLR values.
-    has_intervals : bool
-        Indicate whether the LLRs have intervals.
-    llr_intervals : np.ndarray | None
-        Array of LLR interval values of dimensions ``(n, 2)``, or `None` if the LLRs have no intervals.
-    llr_upper_bound : float | None
-        Upper bound applied to the LLRs, or `None` if no upper bound was applied.
-    llr_lower_bound : float | None
-        Lower bound applied to the LLRs, or `None` if no lower bound was applied.
     """
 
     llr_upper_bound: float | None = None
+    """Upper bound applied to the LLRs, or `None` if no upper bound was applied."""
+
     llr_lower_bound: float | None = None
+    """Lower bound applied to the LLRs, or `None` if no lower bound was applied."""
 
     @property
     def llrs(self) -> np.ndarray:

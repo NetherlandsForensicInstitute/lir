@@ -110,7 +110,7 @@ How to read a PAV plot? The example below shows how to interpret the different s
 - LLRs that appear **below the diagonal** are decreased after optimization, and the original LLRs were therefore
   **biased towards H1**.
 
-Another way to look at it, is to distinguish between overestimated and underestimated LLRs.
+Another way to look at it is to distinguish between overestimated and underestimated LLRs.
 
 .. jupyter-execute::
     :hide-code:
@@ -151,7 +151,7 @@ Another way to look at it, is to distinguish between overestimated and underesti
 - Positive LLRs that appear below the diagonal, and negative LLRs that appear above the diagonal, became weaker after
   optimization (i.e. closer to 0), and the original LLRs were therefore **overestimated**.
 
-In any case, bias and overestimation does not say anything about the ground truth of individual instances. In a
+In any case, bias and overestimation do not say anything about the ground truth of individual instances. In a
 particular dataset, LLRs of 3 can be underestimated, but that doesn't mean that there cannot be an instance with LLR=3
 whose ground truth is H2!
 
@@ -214,7 +214,7 @@ Observe that:
 - the value for ``cllr_min`` is 1;
 - the value for ``cllr_cal`` is 0;
 - the LR histogram shows a single bar;
-- in the ECE plot, the LRs line, the reference line and the PAV LRs line are the equivalent;
+- in the ECE plot, the LRs line, the reference line and the PAV LRs line are equivalent;
 - the PAV plot and the Tippett plot hardly make sense if all LLRs have the same value.
 
 
@@ -278,8 +278,8 @@ LLRs may be inconsistent in several ways, including:
 - overestimation, meaning that the LLRs are too extreme;
 - underestimation, meaning that the LLRs are too close to 0.
 
-Below are the results of each of such inconsistent sets of LLRs.
-Let's have a look at the metrics and visualizations for each of those.
+Below are the results of each of these inconsistent sets of LLRs.
+Let's have a look at the metrics and visualizations for each of them.
 
 
 .. jupyter-execute::

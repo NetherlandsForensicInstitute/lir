@@ -32,7 +32,7 @@ LIR is compatible with Python 3.12 and later. The easiest way to install LIR is 
    pip install lir
 
 
-For more detailed instructions of the CLI please refer to the project `README.md`_.
+For more detailed installation instructions, please refer to the project `README.md`_.
 
 .. _README.md: https://github.com/NetherlandsForensicInstitute/lir/blob/main/README.md#installation
 
@@ -46,7 +46,7 @@ This repository offers both a Python API and a command-line interface.
 Command-line interface
 ----------------------
 
-To evaluate an LR system using the command-line interface, define your experiments in a YAML file and run lir:
+To evaluate an LR system using the command-line interface, define your experiments in a YAML file and run ``lir``:
 
 .. code-block:: bash
 

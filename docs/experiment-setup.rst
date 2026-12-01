@@ -3,7 +3,7 @@ Setting up an experiment
 
 This page shows how to write an experiment setup using LiR.
 
-Before you begin, make sure you have a working `lir command`_
+Before you begin, make sure you have a working `lir command`_.
 
 Experiments are defined in an experiment setup file. For a quick start, use one of the `examples`_.
 
@@ -117,18 +117,18 @@ Data organization
 The `data provider`_ delivers the dataset. The organization depends somewhat on whether the LR system is
 **common source** or **specific source**. Generally, the attributes are:
 
-- **labels:** The hypothesis labels of the instances, as a 1-dimensional array with one value per instance, can be
+- **hypothesis:** The hypothesis labels of the instances, as a 1-dimensional array with one value per instance, can be
     either 0 or 1. This attribute may be provided by the data provider, or derived at a later stage, particularly if the
     data are individual instances that are paired later to be used in a common source system.
 - **source_ids:** The identifiers of all sources that contributed to the instances. Each instance is from a single
-    source, except if it is a pair, in which case it has two sources. This attribute is not used once labels are
-    available.
+    source, except if it is a pair, in which case it has two sources. This attribute is not used once hypothesis labels
+    are available.
 - **features:** Numerical values that characterize the instances, used to calculate an LR. This attribute may be derived
     at a later stage, for example from media such as text in case of authorship analysis.
 - **instance_ids:** Optional attribute, used to identify instances. This attribute is mostly useful for debugging.
 - **role_assignments:** Optional attribute, used to prescribe which instances should be used for training/testing. To be
     used with a predefined train/test split (e.g. :class:`~lir.splitting_strategies.PredefinedTrainTestSplit`).
-- **fold_assignment_column:** Optional attribute, used to prescribe how cross-validation should be applied. To be used
+- **fold_assignments:** Optional attribute, used to prescribe how cross-validation should be applied. To be used
     with predefined cross-validation (e.g. :class:`~lir.splitting_strategies.PredefinedCrossValidation`).
 
 In a YAML setup, the data provider has at least the ``method`` property, and any other property is passed
@@ -150,9 +150,9 @@ We could substitute the glass data for another data provider. Let's try synthesi
       dimensions:
         - mean: 0                # the average true value of all sources
           std: 1                 # the standard deviation of the true value of all sources
-          error_std:             # the standard deviation of the measurement error
+          error_std: 1           # the standard deviation of the measurement error
 
-In the ``single_run`` example above, we used a train test split (``train_test_sources``) to split the data into a
+In the ``single_run`` example above, we used a train/test split (``train_test_sources``) to split the data into a
 training set and a test set. This is fine if you have plenty of data, but other `splitting strategies`_ use the data more
 efficiently. We could instead use `cross validation`_:
 
@@ -297,7 +297,7 @@ say we want to try other LR calculation methods as well, and compare the results
     :emphasize-lines: 3-4,43-49
 
 This will run the LR system three times, once for each LR calculation method. All metrics are collected in
-``metrics.csv`` and its contents is the following.
+``metrics.csv`` and its contents are the following.
 
 .. jupyter-execute::
     :hide-code:

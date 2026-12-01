@@ -40,3 +40,16 @@ def test_euclidean():
 
     element_wise_diff = ElementWiseDifference().apply(features)
     assert np.all(euclidean_distance.apply(element_wise_diff).features == np.ones((10, 1)) * np.sqrt(100))
+
+
+def test_element_wise_difference_keeps_feature_names():
+    pairs = PairedFeatureData(
+        features=np.array([[[1.0, 5.0], [4.0, 2.0]]]),
+        n_trace_instances=1,
+        n_ref_instances=1,
+        feature_names=['K39', 'Pb208'],
+    )
+    result = ElementWiseDifference().apply(pairs)
+
+    assert result.feature_names == ['K39', 'Pb208']
+    assert np.array_equal(result.features, np.array([[3.0, 3.0]]))

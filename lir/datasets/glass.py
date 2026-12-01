@@ -94,6 +94,7 @@ class GlassData(DataProvider):
 
         return FeatureData(
             features=np.array(values),
+            feature_names=header[3:],
             source_ids=np.array(source_ids),
             instance_ids=np.array(instance_ids),  # type: ignore
             role_assignments=np.array([role.value] * len(values)),  # type: ignore

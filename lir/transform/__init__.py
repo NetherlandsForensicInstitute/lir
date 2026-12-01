@@ -3,6 +3,7 @@ from collections.abc import Callable
 from typing import Any, Protocol, Self
 
 import numpy as np
+from sklearn.preprocessing import StandardScaler
 
 from lir.data.models import FeatureData, InstanceData, InstanceDataType
 from lir.transform.base import Transformer
@@ -123,11 +124,16 @@ class SklearnTransformer(Transformer):
     """
     Implementation of a scikit-learn style transformer as a `Pipeline` step.
 
+    The feature names of the input are dropped, unless `keep_feature_names` is set in a subclass. Only set it if the
+    transformer keeps each output column corresponding to the same input column (e.g. a scaler).
+
     Parameters
     ----------
     transformer : SklearnTransformerType
         Transformer instance wrapped by this adapter.
     """
+
+    keep_feature_names: bool = False
 
     def __init__(self, transformer: SklearnTransformerType):
         self.transformer = transformer
@@ -165,7 +171,11 @@ class SklearnTransformer(Transformer):
             Instance data object produced by this operation.
         """
         instances = check_type(FeatureData, instances)
-        return instances.replace_as(FeatureData, features=self.transformer.transform(instances.features))
+        return instances.replace_as(
+            FeatureData,
+            features=self.transformer.transform(instances.features),
+            keep_feature_names=self.keep_feature_names,
+        )
 
     def fit_apply(self, instances: InstanceData) -> FeatureData:
         """
@@ -183,8 +193,28 @@ class SklearnTransformer(Transformer):
         """
         instances = check_type(FeatureData, instances)
         return instances.replace_as(
-            FeatureData, features=self.transformer.fit_transform(instances.features, instances.hypothesis)
+            FeatureData,
+            features=self.transformer.fit_transform(instances.features, instances.hypothesis),
+            keep_feature_names=self.keep_feature_names,
         )
+
+
+class StandardScalerTransformer(SklearnTransformer):
+    """
+    Scale each feature using scikit-learn's `StandardScaler`.
+
+    Scaling keeps each column corresponding to the same feature, so the feature names are kept.
+
+    Parameters
+    ----------
+    **kwargs : Any
+        Keyword arguments passed to `sklearn.preprocessing.StandardScaler`.
+    """
+
+    keep_feature_names = True
+
+    def __init__(self, **kwargs: Any):
+        super().__init__(StandardScaler(**kwargs))
 
 
 class FunctionTransformer(Transformer):

@@ -18,7 +18,7 @@ from lir.splitting_strategies import RoleAssignment
         (
             'feature1,feature2\n1,1\n',
             {},
-            FeatureData(features=np.ones((1, 2))),
+            FeatureData(features=np.ones((1, 2)), feature_names=['feature1', 'feature2']),
             '1 row, 2 features',
         ),
         (
@@ -36,7 +36,7 @@ from lir.splitting_strategies import RoleAssignment
         (
             'feature1,feature2\n0,1\n2,3\n',
             {},
-            FeatureData(features=np.arange(4).reshape(2, 2)),
+            FeatureData(features=np.arange(4).reshape(2, 2), feature_names=['feature1', 'feature2']),
             '2 rows, 2 features',
         ),
         (
@@ -48,7 +48,7 @@ from lir.splitting_strategies import RoleAssignment
         (
             'label,feature1,feature2\n1,1,1\n',
             {'hypothesis_column': 'label'},
-            FeatureData(hypothesis=np.array([1]), features=np.ones((1, 2))),
+            FeatureData(hypothesis=np.array([1]), features=np.ones((1, 2)), feature_names=['feature1', 'feature2']),
             '1 row, 2 features, with label',
         ),
         (
@@ -60,13 +60,22 @@ from lir.splitting_strategies import RoleAssignment
         (
             'label,source_id,feature1,feature2\n0,10,1,1\n',
             {'hypothesis_column': 'label', 'source_id_column': 'source_id'},
-            FeatureData(source_ids=np.array(['10']), hypothesis=np.array([0]), features=np.ones((1, 2))),
+            FeatureData(
+                source_ids=np.array(['10']),
+                hypothesis=np.array([0]),
+                features=np.ones((1, 2)),
+                feature_names=['feature1', 'feature2'],
+            ),
             '1 row, 2 features, with label, source_id',
         ),
         (
             'source_id0,source_id1,feature1,feature2\n10,11,1,1\n',
             {'source_id_column': ['source_id0', 'source_id1']},
-            FeatureData(source_ids=np.array([['10', '11']]), features=np.ones((1, 2))),
+            FeatureData(
+                source_ids=np.array([['10', '11']]),
+                features=np.ones((1, 2)),
+                feature_names=['feature1', 'feature2'],
+            ),
             '1 row, two source_id columns',
         ),
         (
@@ -84,7 +93,12 @@ from lir.splitting_strategies import RoleAssignment
         (
             'source_id,instance_id,feature1,feature2\n10,11,1,1\n',
             {'instance_id_column': 'instance_id', 'source_id_column': 'source_id'},
-            FeatureData(source_ids=np.array(['10']), instance_ids=np.array(['11']), features=np.ones((1, 2))),
+            FeatureData(
+                source_ids=np.array(['10']),
+                instance_ids=np.array(['11']),
+                features=np.ones((1, 2)),
+                feature_names=['feature1', 'feature2'],
+            ),
             '1 row, 2 features, with source_id, instance_id',
         ),
         (
@@ -92,6 +106,7 @@ from lir.splitting_strategies import RoleAssignment
             {'role_assignment_column': 'role'},
             FeatureData(
                 features=np.arange(4).reshape(2, 2),
+                feature_names=['feature1', 'feature2'],
                 role_assignments=np.array([RoleAssignment.TRAIN.value, RoleAssignment.TEST.value]),
             ),
             '2 rows, 2 features, with roles',
@@ -105,43 +120,63 @@ from lir.splitting_strategies import RoleAssignment
         (
             'feature1,feature2,feature3,feature4\n1,2,3,4\n',
             {'ignore_columns': ['feature1', 'feature4']},
-            FeatureData(features=np.array([[2, 3]])),
+            FeatureData(features=np.array([[2, 3]]), feature_names=['feature2', 'feature3']),
             '1 row, 2 features, 2 ignored',
         ),
         (
             'feature1,feature2,feature3,feature4\n1,2,3,4\n',
             {'feature_columns': ['feature2', 'feature3']},
-            FeatureData(features=np.array([[2, 3]])),
+            FeatureData(features=np.array([[2, 3]]), feature_names=['feature2', 'feature3']),
             '1 row, 2 explicit features',
         ),
         (
             'feature1,feature2,feature3,duration1\n1,2,3,99\n',
             {'extra_fields': [{'name': 'duration1', 'column': 'duration1', 'cell_type': 'int'}]},
-            FeatureData(features=np.array([[1, 2, 3]]), duration1=np.array([99])),
+            FeatureData(
+                features=np.array([[1, 2, 3]]),
+                feature_names=['feature1', 'feature2', 'feature3'],
+                duration1=np.array([99]),
+            ),
             '1 row, 3 features, with 1 extra field',
         ),
         (
             'feature1,feature2,feature3,duration1\n1,2,3,99\n',
             {'extra_fields': [{'column': 'duration1', 'cell_type': 'int'}]},
-            FeatureData(features=np.array([[1, 2, 3]]), duration1=np.array([99])),
+            FeatureData(
+                features=np.array([[1, 2, 3]]),
+                feature_names=['feature1', 'feature2', 'feature3'],
+                duration1=np.array([99]),
+            ),
             '1 row, 3 features, with 1  extra field (no name)',
         ),
         (
             'feature1,feature2,feature3,duration1\n1,2,3,99\n',
             {'extra_fields': [{'name': 'duration', 'column': 'duration1'}]},
-            FeatureData(features=np.array([[1, 2, 3]]), duration=np.array(['99'])),
+            FeatureData(
+                features=np.array([[1, 2, 3]]),
+                feature_names=['feature1', 'feature2', 'feature3'],
+                duration=np.array(['99']),
+            ),
             '1 row, 3 features, with 1d extra field (no cell_type)',
         ),
         (
             'feature1,feature2,feature3,duration1\n1,2,3,99\n',
             {'extra_fields': [{'column': 'duration1'}]},
-            FeatureData(features=np.array([[1, 2, 3]]), duration1=np.array(['99'])),
+            FeatureData(
+                features=np.array([[1, 2, 3]]),
+                feature_names=['feature1', 'feature2', 'feature3'],
+                duration1=np.array(['99']),
+            ),
             '1 row, 3 features, with 1d extra field (no name, no cell_type)',
         ),
         (
             'feature1,feature2,feature3,duration1\n1,2,3,99\n',
             {'extra_fields': ['duration1']},
-            FeatureData(features=np.array([[1, 2, 3]]), duration1=np.array(['99'])),
+            FeatureData(
+                features=np.array([[1, 2, 3]]),
+                feature_names=['feature1', 'feature2', 'feature3'],
+                duration1=np.array(['99']),
+            ),
             '1 row, 3 features, with 1d extra field (shorthand)',
         ),
     ],
@@ -176,4 +211,6 @@ def test_csv_parser_label_column_alias_warns(tmp_path: Path):
         parser = feature_data_csv_file_parser(parser_args, tmp_path)
     actual_result = parser.get_instances()
 
-    assert actual_result == FeatureData(hypothesis=np.array([1]), features=np.ones((1, 2)))
+    assert actual_result == FeatureData(
+        hypothesis=np.array([1]), features=np.ones((1, 2)), feature_names=['feature1', 'feature2']
+    )

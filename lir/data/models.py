@@ -564,12 +564,46 @@ class FeatureData(InstanceData):
     Attributes
     ----------
     - features: an array of instance features, with one row per instance
+    - feature_names: optional names of the features, one per value along the last dimension of `features`
     """
 
     features: Annotated[np.ndarray, AfterValidator(_validate_features)]
+    feature_names: list[str] | None = None
 
     def __len__(self) -> int:
         return self.features.shape[0]
+
+    def replace_as(
+        self, datatype: type['InstanceDataType'], *, keep_feature_names: bool = False, **kwargs: Any
+    ) -> 'InstanceDataType':
+        """
+        Return a modified copy with updated data type and values.
+
+        Replacing `features` drops `feature_names` by default, because the new feature columns are not known to
+        correspond to the original ones (e.g. after PCA, column reordering, or an element-wise transform). Pass
+        ``keep_feature_names=True`` if the new feature columns still correspond to the original ones. A
+        ``feature_names`` value given explicitly in ``kwargs`` always takes precedence.
+
+        Parameters
+        ----------
+        datatype : type['InstanceDataType']
+            Value passed via ``datatype``.
+        keep_feature_names : bool
+            If True, keep `feature_names` even if `features` is replaced. The size of the last dimension of the features
+            must then stay the same. This is not checked explicitly: the `feature_names` validator of the new object
+            raises a ``ValidationError`` (a subclass of ``ValueError``) if the number of names does not match.
+        **kwargs : Any
+            Additional keyword arguments forwarded to the underlying call.
+
+        Returns
+        -------
+        'InstanceDataType'
+            Instance data object produced by this operation.
+        """
+        if 'features' in kwargs and not keep_feature_names:
+            kwargs.setdefault('feature_names', None)
+
+        return super().replace_as(datatype, **kwargs)
 
     @model_validator(mode='after')
     def check_matching_shapes(self) -> Self:
@@ -605,6 +639,23 @@ class FeatureData(InstanceData):
         """
         if not np.issubdtype(self.features.dtype, np.number):
             raise ValueError(f'features should be numeric; found: {self.features.dtype}')
+        return self
+
+    @model_validator(mode='after')
+    def check_feature_names(self) -> Self:
+        """
+        Validate the feature names against the shape of the features.
+
+        Returns
+        -------
+        Self
+            This feature-data object after feature name validation.
+        """
+        if self.feature_names is not None and len(self.feature_names) != self.features.shape[-1]:
+            raise ValueError(
+                f'feature_names must match the last dimension of the features; '
+                f'found {len(self.feature_names)} names for shape {self.features.shape}'
+            )
         return self
 
 

@@ -150,7 +150,10 @@ class SourcePairing(PairingMethod):
         if result_features:
             paired_features = concatenate_instances(*result_features)
             return paired_features.replace_as(
-                PairedFeatureData, n_trace_instances=n_trace_instances, n_ref_instances=n_ref_instances
+                PairedFeatureData,
+                n_trace_instances=n_trace_instances,
+                n_ref_instances=n_ref_instances,
+                feature_names=instances.feature_names,
             )
         else:
             # construct an empty set of pairs
@@ -159,6 +162,7 @@ class SourcePairing(PairingMethod):
                 n_trace_instances=n_trace_instances,
                 n_ref_instances=n_ref_instances,
                 features=np.empty(target_shape),
+                feature_names=instances.feature_names,
                 hypothesis=np.array([]),
             )
 
@@ -387,4 +391,5 @@ class InstancePairing(PairingMethod):
             instance_indices=pairing,
             n_trace_instances=1,
             n_ref_instances=1,
+            feature_names=instances.feature_names,
         )

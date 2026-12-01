@@ -87,6 +87,7 @@ metric:
   cllr_min: lir.metrics.cllr_min
   cllr_cal: lir.metrics.cllr_cal
   llr_misestimation: lir.metrics.llr_misestimation
+  llr_overlap: lir.metrics.llr_overlap
   llr_lower_bound: lir.metrics.llr_lower_bound
   llr_upper_bound: lir.metrics.llr_upper_bound
   devpav: lir.algorithms.devpav.devpav

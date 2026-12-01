@@ -5,6 +5,7 @@ import sklearn
 
 from lir.algorithms.isotonic_regression import IsotonicCalibrator
 from lir.algorithms.llr_overestimation import calc_llr_overestimation
+from lir.algorithms.llr_overlap import calc_llr_overlap
 from lir.data.models import LLRData
 from lir.util import Xy_to_Xn, logodds_to_odds
 
@@ -130,7 +131,7 @@ def cllr_cal(llr_data: LLRData, h1_weight: float = 0.5) -> float:
 
 def llr_misestimation(llrs: np.ndarray, y: np.ndarray, **kwargs: Any) -> float:
     """
-    Calculate the LLR-misestimation: the mean absolute value of the LLR-overestimation.
+    Calculate the LLR-misestimation: a metric for the consistency ('calibration') of an LR-system.
 
     Parameters
     ----------
@@ -151,6 +152,27 @@ def llr_misestimation(llrs: np.ndarray, y: np.ndarray, **kwargs: Any) -> float:
         return misestimation
     else:
         return np.nan
+
+
+def llr_overlap(llrs: np.ndarray, y: np.ndarray, **kwargs: Any) -> float:
+    """
+    Calculate the LLR-overlap: a metric for the discrimination of an LR-system.
+
+    Parameters
+    ----------
+    llrs : np.ndarray
+        Array of log-likelihood ratios.
+    y : np.ndarray
+        Array of labels (`1` for H1 and `0` for H2).
+    **kwargs : Any
+        Additional keyword arguments forwarded to `calc_llr_overlap`.
+
+    Returns
+    -------
+    float
+        Overlapping area of the distributions of H1-LLRs and H2-LLRs.
+    """
+    return calc_llr_overlap(llrs, y, **kwargs)[0]
 
 
 def llr_upper_bound(llrs: LLRData) -> float | None:

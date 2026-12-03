@@ -130,6 +130,16 @@ def test_feature_data_feature_names():
     assert instances.replace(features=np.ones((10, 2)), feature_names=['x', 'y']).feature_names == ['x', 'y']
 
 
+def test_feature_data_feature_names_unique():
+    # duplicate feature names would produce ambiguous column headers, e.g. in the LoggingPipeline output
+    with pytest.raises(ValidationError, match='unique'):
+        FeatureData(features=np.ones((10, 2)), feature_names=['a', 'a'])
+    with pytest.raises(ValidationError, match='unique'):
+        PairedFeatureData(
+            features=np.ones((10, 2, 2)), n_trace_instances=1, n_ref_instances=1, feature_names=['a', 'a']
+        )
+
+
 def test_concatenate_with_missing_feature_names():
     named = FeatureData(features=np.ones((10, 2)), feature_names=['a', 'b'])
     unnamed = FeatureData(features=np.ones((10, 2)))

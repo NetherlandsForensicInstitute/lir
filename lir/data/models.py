@@ -648,16 +648,26 @@ class FeatureData(InstanceData):
         """
         Validate the feature names against the shape of the features.
 
+        The number of names must match the number of feature columns, and the names must be unique, so that each
+        column can be identified unambiguously.
+
         Returns
         -------
         Self
             This feature-data object after feature name validation.
         """
-        if self.feature_names is not None and len(self.feature_names) != self.features.shape[-1]:
+        if self.feature_names is None:
+            return self
+
+        if len(self.feature_names) != self.features.shape[-1]:
             raise ValueError(
                 f'feature_names must match the last dimension of the features; '
                 f'found {len(self.feature_names)} names for shape {self.features.shape}'
             )
+
+        duplicates = sorted({name for name in self.feature_names if self.feature_names.count(name) > 1})
+        if duplicates:
+            raise ValueError(f'feature_names must be unique; found duplicates: {duplicates}')
         return self
 
 

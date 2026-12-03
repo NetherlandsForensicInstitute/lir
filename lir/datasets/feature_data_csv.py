@@ -144,7 +144,7 @@ class FeatureDataCsvParser(DataProvider):
         Column name containing hypothesis labels (value 0 for H2 or 1 for H1).
     label_column : str | None
         Deprecated alias for `hypothesis_column`.
-    feature_columns : str | list[str] | None
+    feature_columns : list[str] | None
         Column names containing numerical feature values. If not specified, all columns not otherwise designated are
         interpreted as feature columns.
     instance_id_column : str | None
@@ -208,7 +208,7 @@ class FeatureDataCsvParser(DataProvider):
         source_id_column: str | list[str] | None = None,
         hypothesis_column: str | None = None,
         label_column: str | None = None,
-        feature_columns: str | list[str] | None = None,
+        feature_columns: list[str] | None = None,
         instance_id_column: str | None = None,
         role_assignment_column: str | None = None,
         fold_assignment_column: str | None = None,
@@ -262,11 +262,13 @@ class FeatureDataCsvParser(DataProvider):
         self._head = head
         self.continue_on_error = continue_on_error
 
+        if isinstance(feature_columns, str):
+            # the config schema still accepts a single string, so check explicitly
+            raise ValueError('feature_columns should be a list of column names, not a single string')
+
         # kept as attribute, because the column names of implicit features are only known after parsing the first row
         self._features_field: DataField = (
-            DataField('features', feature_columns, float)
-            if isinstance(feature_columns, list)
-            else ImplicitFeaturesField()
+            DataField('features', feature_columns, float) if feature_columns is not None else ImplicitFeaturesField()
         )
         self.data_fields.append(self._features_field)
 

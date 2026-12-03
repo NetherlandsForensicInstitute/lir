@@ -6,6 +6,7 @@ import pytest
 from lir.config.base import ConfigValue
 from lir.data.models import FeatureData
 from lir.datasets.feature_data_csv import (
+    FeatureDataCsvParser,
     feature_data_csv_file_parser,
 )
 from lir.splitting_strategies import RoleAssignment
@@ -214,3 +215,12 @@ def test_csv_parser_label_column_alias_warns(tmp_path: Path):
     assert actual_result == FeatureData(
         hypothesis=np.array([1]), features=np.ones((1, 2)), feature_names=['feature1', 'feature2']
     )
+
+
+def test_csv_parser_feature_columns_string_raises(tmp_path: Path):
+    csv_file = tmp_path / 'data.csv'
+    csv_file.write_text('feature1,feature2\n1,1\n')
+
+    # a single string is not a valid value for feature_columns; it should not silently fall back to implicit features
+    with pytest.raises(ValueError, match='list of column names'):
+        FeatureDataCsvParser(str(csv_file), feature_columns='feature1')

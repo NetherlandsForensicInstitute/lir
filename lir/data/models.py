@@ -319,7 +319,7 @@ class InstanceData(BaseModel, ABC):
         Returns True iff:
         - `other` has the same class
         - `other` has the same fields
-        - all fields have the same type
+        - all fields have the same type; fields that are `None` in either object are considered compatible
 
         Parameters
         ----------
@@ -338,7 +338,11 @@ class InstanceData(BaseModel, ABC):
             return False
 
         for field in self.all_fields:
-            if type(getattr(self, field)) is not type(getattr(other, field)):
+            value, other_value = getattr(self, field), getattr(other, field)
+            if value is None or other_value is None:
+                # a missing value is compatible with any type; its value will be dropped when concatenating
+                continue
+            if type(value) is not type(other_value):
                 return False
 
         return True

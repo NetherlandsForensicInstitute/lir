@@ -130,6 +130,26 @@ def test_feature_data_feature_names():
     assert instances.replace(features=np.ones((10, 2)), feature_names=['x', 'y']).feature_names == ['x', 'y']
 
 
+def test_concatenate_with_missing_feature_names():
+    named = FeatureData(features=np.ones((10, 2)), feature_names=['a', 'b'])
+    unnamed = FeatureData(features=np.ones((10, 2)))
+
+    # a missing value is compatible with any type
+    assert named.has_same_type(unnamed)
+    assert unnamed.has_same_type(named)
+    # equality still distinguishes the objects
+    assert named != unnamed
+
+    # concatenating drops the feature names, in both orders
+    result = named.concatenate(unnamed)
+    assert isinstance(result, FeatureData)
+    assert result.feature_names is None
+    assert len(result) == 20
+
+    assert unnamed.concatenate(named).feature_names is None
+    assert concatenate_instances(named, unnamed).feature_names is None
+
+
 def test_concatenate():
     data = FeatureData(features=np.ones((10, 2)))
     assert concatenate_instances(data, data) == FeatureData(features=np.ones((20, 2)))

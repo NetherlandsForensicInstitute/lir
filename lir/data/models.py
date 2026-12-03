@@ -411,7 +411,9 @@ class InstanceData(BaseModel, ABC):
         """
         Apply a custom function to this InstanceData object.
 
-        The function `fn` is applied to all Numpy fields. Other fields are copied as-is.
+        The function `fn` is applied to all Numpy fields. Other fields are copied as-is, except that
+        :class:`~lir.data.models.FeatureData` drops `feature_names`, because `fn` may not preserve the correspondence
+        of the feature columns.
 
         Parameters
         ----------

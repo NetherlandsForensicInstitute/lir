@@ -254,6 +254,7 @@ class SourcePairing(PairingMethod):
             return PairedFeatureData(
                 features=features,
                 hypothesis=hypothesis,
+                feature_names=instances.feature_names,
                 n_trace_instances=n_trace_instances,
                 n_ref_instances=n_ref_instances,
             )

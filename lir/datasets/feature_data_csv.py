@@ -130,6 +130,10 @@ class FeatureDataCsvParser(DataProvider):
 
     The CSV contents can be a URL, a file path, or a function with no arguments that returns a data stream.
 
+    The parsed :class:`~lir.FeatureData` object gets a ``feature_names`` attribute, set from the column names of the
+    feature columns: from ``feature_columns`` when it is specified, or from the names of all columns not otherwise
+    designated when it is not.
+
     Parameters
     ----------
     file : Callable[[], IO] | str | Path

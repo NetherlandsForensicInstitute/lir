@@ -323,6 +323,9 @@ class InstanceData(BaseModel, ABC):
         - `other` has the same fields
         - all fields have the same type
 
+        A field that is unset (``None``) is compatible with any value of the same kind, except numpy fields: a
+        numpy array cannot be concatenated with an unset field.
+
         Parameters
         ----------
         other : Any
@@ -340,7 +343,13 @@ class InstanceData(BaseModel, ABC):
             return False
 
         for field in self.all_fields:
-            if type(getattr(self, field)) is not type(getattr(other, field)):
+            value = getattr(self, field)
+            other_value = getattr(other, field)
+            if value is None or other_value is None:
+                if isinstance(value, np.ndarray) or isinstance(other_value, np.ndarray):
+                    return False
+                continue
+            if type(value) is not type(other_value):
                 return False
 
         return True

@@ -17,6 +17,7 @@ def calc_llr_overlap(
     Calculate the LLR-overlap of an LR-system.
 
     The LLR-overlap is the overlapping area of the probability density functions of the H1-LLRs and H2-LLRs.
+
     - It quantifies to what extent the LR-system can differentiate between the two hypotheses (discrimination).
     - For a perfectly separating system, the LLR-overlap is 0: the two distributions do not overlap at all.
     - An LLR-overlap of 1 indicates that the two distributions are completely the same, no discrimination is possible.

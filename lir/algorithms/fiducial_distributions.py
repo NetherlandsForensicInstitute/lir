@@ -40,7 +40,19 @@ def calc_fiducial_density_functions(
     -------
     tuple[np.ndarray, np.ndarray]
         Density-function values evaluated on `grid`: probability densities, and cumulative densities.
+
+    Raises
+    ------
+    ValueError
+        If `data` has no finite values, if `grid` has fewer than two strictly increasing points, or if the bandwidth
+        is too small for the given grid spacing.
     """
+    # Validate the inputs; degenerate inputs would cause obscure errors further down
+    data = data[np.isfinite(data)]  # non-finite data points lie beyond the finite data range; ignore them
+    if np.size(data) == 0:
+        raise ValueError('Data must contain at least one finite data point.')
+    if np.size(grid) < 2 or np.any(np.diff(grid) <= 0):
+        raise ValueError('Grid must contain at least two strictly increasing points.')
     # Generate cdfs of the fiducial distributions: sorted random draws from a uniform distribution
     rng = np.random.default_rng(seed)
     cdf_data = np.sort(rng.uniform(size=(len(data), num_fids)), axis=0)
@@ -76,6 +88,8 @@ def calc_fiducial_density_functions(
         bw = bw
     # Derive the window size from the KDE kernel bandwidth and the distance between two adjacent grid points
     half_window = int(2 * bw / np.diff(grid)[0])
+    if half_window < 1:
+        raise ValueError('Bandwidth is too small for the given grid spacing; reduce the bandwidth or grid size.')
     window_length = 2 * half_window + 1
     # Construct the extended grid based on the half window size; and calculate the cdfs at the grid by interpolation
     grid_diff = np.diff(grid[:2])[0]

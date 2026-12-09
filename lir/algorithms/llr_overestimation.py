@@ -62,6 +62,7 @@ def calc_llr_overestimation(
     bw: tuple[str | float, str | float] = ('silverman', 'silverman'),
     num_grid_points: int = 100,
     alpha: float = 0.05,
+    num_fids: int = 1000,
     **kwargs: Any,
 ) -> tuple[np.ndarray | None, np.ndarray | None, np.ndarray | None, float | None]:
     """
@@ -94,8 +95,11 @@ def calc_llr_overestimation(
         Number of grid points used when calculating the overestimation.
     alpha : float, optional
         Confidence level used for the interval.
+    num_fids : int, optional
+        Number of fiducial distributions to use; use 0 to skip the fiducial calculation entirely, in which case the
+        best estimate, interval, and metric are returned as `None`.
     **kwargs : Any
-        Additional arguments passed to `calc_fiducial_density_functions`.
+        Additional arguments passed to `calc_fiducial_density_functions` (e.g. `seed`, `interp_type`, `poly_order`).
 
     Returns
     -------
@@ -116,9 +120,12 @@ def calc_llr_overestimation(
         # the LLR-overestimation cannot be determined.
         return None, None, None, None
     llr_grid = np.linspace(llr_min, llr_max, num_grid_points)
+    if num_fids == 0:
+        # No fiducial distributions: neither the best estimate nor the interval can be determined
+        return llr_grid, None, None, None
     # Calculate smoothed pdf's and cdf's of fiducial distributions of the two observed LLR-sets
-    pdfs_fid_h1, cdfs_fid_h1 = calc_fiducial_density_functions(llrs[y == 1], llr_grid, bw=bw[0], **kwargs)
-    pdfs_fid_h2, cdfs_fid_h2 = calc_fiducial_density_functions(llrs[y == 0], llr_grid, bw=bw[1], **kwargs)
+    pdfs_fid_h1, cdfs_fid_h1 = calc_fiducial_density_functions(llrs[y == 1], llr_grid, bw=bw[0], num_fids=num_fids, **kwargs)
+    pdfs_fid_h2, cdfs_fid_h2 = calc_fiducial_density_functions(llrs[y == 0], llr_grid, bw=bw[1], num_fids=num_fids, **kwargs)
     # For the LLR-overestimation, first calculate the distributions of observed/empirical LRs
     pdfs_fid_h1[pdfs_fid_h1 == 0] = np.nan
     pdfs_fid_h2[pdfs_fid_h2 == 0] = np.nan

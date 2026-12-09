@@ -10,7 +10,7 @@ def calc_fiducial_density_functions(
     data: np.ndarray,
     grid: np.ndarray,
     num_fids: int = 1000,
-    seed: None | int = None,
+    seed: int = 0,
     interp_type: Literal['linear', 'nearest', 'nearest-up', 'zero', 'slinear', 'quadratic', 'cubic', 'previous', 'next']
     | int = 'linear',
     bw: str | float = 'silverman',
@@ -27,8 +27,8 @@ def calc_fiducial_density_functions(
         One-dimensional array of equally spaced grid points, at which the densities will be evaluated.
     num_fids : int, optional
         Number of fiducial distributions to generate.
-    seed : int | None, optional
-        Random seed for fiducial sampling.
+    seed : int, optional
+        Random seed for fiducial sampling. Defaults to 0, for reproducibility.
     interp_type : str, optional
         Type of interpolation to use, when estimating values at grid points instead of data points.
     bw : str | float, optional

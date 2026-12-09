@@ -108,6 +108,10 @@ def calc_llr_overestimation(
     # Also take into account the lowest and highest data values per hypothesis
     llr_min = np.max((llr_min, np.min(llrs[y == 0]), np.min(llrs[y == 1])))
     llr_max = np.min((llr_max, np.max(llrs[y == 0]), np.max(llrs[y == 1])))
+    if llr_min >= llr_max:
+        # The IV-bounds and data ranges do not overlap (or only in a single point):
+        # the LLR-overestimation cannot be determined.
+        return None, None, None, None
     llr_grid = np.linspace(llr_min, llr_max, num_grid_points)
     # Calculate smoothed pdf's and cdf's of fiducial distributions of the two observed LLR-sets
     pdfs_fid_h1, cdfs_fid_h1 = calc_fiducial_density_functions(llrs[y == 1], llr_grid, bw=bw[0], **kwargs)

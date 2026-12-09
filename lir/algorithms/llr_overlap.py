@@ -69,7 +69,11 @@ def calc_llr_overlap(
     h1_stop = np.concatenate((row_false, h1_below_h2[1:,] < h1_below_h2[:-1,])) * 1
     h2_stop = np.concatenate((row_false, h1_below_h2[1:,] > h1_below_h2[:-1,])) * 1
     h2_start = np.concatenate((1 - row_start, (h1_below_h2[1:,] < h1_below_h2[:-1,]) * 1))
-    # Get the overlap by summing over the differences in cumulative density functions between the end and start points.
+    # The overlap equals the integral of the pointwise minimum of the two density functions. On the grid, that
+    # minimum is one of the two densities; on each run where the same density is the minimum, its integral equals
+    # the difference of the corresponding CDF between the run's end and start. Summing these CDF-differences over
+    # all runs (h1_stop/h1_start and h2_stop/h2_start mark the run boundaries) therefore gives the overlap.
+    # The last run is open-ended and closed by assuming both CDFs reach 1 at the right edge of the grid (hence +1).
     llr_overlaps = (
         np.sum(cdfs_fid_h1 * h1_stop - cdfs_fid_h1 * h1_start + cdfs_fid_h2 * h2_stop - cdfs_fid_h2 * h2_start, axis=0)
         + 1

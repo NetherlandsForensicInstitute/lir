@@ -81,9 +81,16 @@ def calc_fiducial_density_functions(
     # Use a KDE-method to calculate the bandwidth, if not specified as number directly.
     if isinstance(bw, str):
         # If a method is specified (no value), use it to determine the bandwidth based on the data within the grid only
-        data_inrange = (data >= grid.min()) & (data <= grid.max())
-        kde_h = NaiveKDE(bw=bw).fit(data[data_inrange])
-        bw = kde_h.bw
+        inrange_data = data[(data >= grid.min()) & (data <= grid.max())]
+        # KDEpy's silverman rule warns and falls back to an arbitrary bandwidth when the IQR of the data is zero,
+        # e.g. for discrete data with (many) duplicated values. In that case, use half the smallest nonzero
+        # spacing between data values instead, which is a more data-driven choice and avoids the warning.
+        if np.size(inrange_data) > 0 and (np.percentile(inrange_data, 75) - np.percentile(inrange_data, 25)) == 0:
+            spacings = np.diff(np.unique(data))
+            nonzero_spacings = spacings[spacings > 0]
+            bw = float(np.min(nonzero_spacings) / 2) if np.size(nonzero_spacings) > 0 else 1.0
+        else:
+            bw = NaiveKDE(bw=bw).fit(inrange_data).bw
     else:
         bw = bw
     # Derive the window size from the KDE kernel bandwidth and the distance between two adjacent grid points

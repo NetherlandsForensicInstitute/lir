@@ -123,7 +123,7 @@ def calc_llr_overestimation(
     # Calculate percentiles of these distributions; allowing nans in some fiducial distributions, but not too many
     percentages = (100 * alpha / 2, 50, 100 * (1 - alpha / 2))
     lrs_empirical_interval = np.nanpercentile(lrs_empirical_fid, percentages, axis=1, method='hazen').transpose()
-    too_many_nans = np.sum(np.isnan(lrs_empirical_fid), axis=1) > (0.05 * np.size(lrs_empirical_interval, 1))
+    too_many_nans = np.sum(np.isnan(lrs_empirical_fid), axis=1) > (0.05 * lrs_empirical_fid.shape[1])
     lrs_empirical_interval[too_many_nans, :] = np.nan
     # Do the conversion to the LLR-overestimation
     lrs_system = 10**llr_grid

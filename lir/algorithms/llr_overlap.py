@@ -21,8 +21,9 @@ def calc_llr_overlap(
     - It quantifies to what extent the LR-system can differentiate between the two hypotheses (discrimination).
     - For a perfectly separating system, the LLR-overlap is 0: the two distributions do not overlap at all.
     - An LLR-overlap of 1 indicates that the two distributions are completely the same, no discrimination is possible.
-    - It is calculated based on smoothed fiducial distributions of the H1-LLR and H2-LLR datasets.
-    - The median of the these distributions is used as best estimate; an interval can also be calculated.
+    - It is calculated as the integral of the pointwise minimum of the smoothed fiducial density functions of the
+      H1-LLR and H2-LLR datasets.
+    - The median of these distributions is used as best estimate; an interval can also be calculated.
 
     Parameters
     ----------
@@ -33,7 +34,7 @@ def calc_llr_overlap(
     bw : tuple[str | float, str | float], optional
         Bandwidth specifications for KDEs of H1 and H2.
     num_grid_points : int, optional
-        Number of grid points used when calculating the overestimation and overlap.
+        Number of grid points used when calculating the overlap.
     alpha : float, optional
         Confidence level used for the interval.
     **kwargs : Any

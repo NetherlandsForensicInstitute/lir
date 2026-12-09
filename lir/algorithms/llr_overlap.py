@@ -42,14 +42,21 @@ def calc_llr_overlap(
     Returns
     -------
     tuple[float, np.ndarray]
-        Tuple of LLR overlap best estimate, and overlap interval.
+        Tuple of LLR overlap best estimate, and overlap interval;
+        `(np.nan, np.array([np.nan, np.nan]))` if the overlap cannot be determined
+        (e.g. when one of the hypotheses has no data points, or the LLRs are constant or infinite).
     """
+    # The overlap cannot be determined when one of the hypotheses has no data points, or the LLRs are constant
+    # or infinite; return nan values in that case.
+    finite_llrs = llrs[np.isfinite(llrs)]
+    if (np.sum(y == 1) == 0) or (np.sum(y == 0) == 0) or (np.size(np.unique(finite_llrs)) < 2):
+        return np.nan, np.array([np.nan, np.nan])
     # Calculate the LLR-overlap: integrate the area under the line defined by the lowest of the two distributions.
     # First find the grid point locations where there is a change in which of the two distributions is the lowest.
     # Generally, H1 is the lowest at the minimum LLR, H2 is the lowest at the maximum LLR, and there is one location
     # where the lowest distribution changes from H1 to H2 (typically around an LLR of 0). This is not necessarily always
     # the case, especially not for poor LR-systems and/or very small datasets.
-    llr_grid = np.linspace(llrs.min(), llrs.max(), num_grid_points)
+    llr_grid = np.linspace(finite_llrs.min(), finite_llrs.max(), num_grid_points)
     # Calculate smoothed pdf's and cdf's of fiducial distributions of the two observed LLR-sets
     pdfs_fid_h1, cdfs_fid_h1 = calc_fiducial_density_functions(llrs[y == 1], llr_grid, bw=bw[0], **kwargs)
     pdfs_fid_h2, cdfs_fid_h2 = calc_fiducial_density_functions(llrs[y == 0], llr_grid, bw=bw[1], **kwargs)

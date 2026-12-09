@@ -130,6 +130,10 @@ class FeatureDataCsvParser(DataProvider):
 
     The CSV contents can be a URL, a file path, or a function with no arguments that returns a data stream.
 
+    The parsed :class:`~lir.FeatureData` object gets a ``feature_names`` attribute, set from the column names of the
+    feature columns: from ``feature_columns`` when it is specified, or from the names of all columns not otherwise
+    designated when it is not.
+
     Parameters
     ----------
     file : Callable[[], IO] | str | Path
@@ -293,10 +297,13 @@ class FeatureDataCsvParser(DataProvider):
         self._head = head
         self.continue_on_error = continue_on_error
 
-        if isinstance(feature_columns, list):
-            self.data_fields.append(DataField('features', feature_columns, float))
-        else:
-            self.data_fields.append(ImplicitFeaturesField())
+        # kept as attribute, because the column names of implicit features are only known after parsing the first row
+        self._features_field: DataField = (
+            DataField('features', feature_columns, float)
+            if isinstance(feature_columns, list)
+            else ImplicitFeaturesField()
+        )
+        self.data_fields.append(self._features_field)
 
     def _parse_row(self, row: dict[str, str]) -> dict[str, str | list[str] | int | float | list[float]]:
         fields: dict[str, str | list[str] | int | float | list[float]] = {}
@@ -353,8 +360,11 @@ class FeatureDataCsvParser(DataProvider):
             LOG.warning(f'input file has too few rows; expected: {self._head}; found: {n_instances}')
 
         # finalize the data
-        all_instances = {k: np.array(v) for k, v in all_instances.items()}
-        return FeatureData(**all_instances)  # type: ignore
+        instances: dict[str, Any] = {k: np.array(v) for k, v in all_instances.items()}
+        if self._features_field.column_names:
+            instances['feature_names'] = list(self._features_field.column_names)
+
+        return FeatureData(**instances)  # type: ignore
 
     def get_instances(self) -> FeatureData:
         """

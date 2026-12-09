@@ -284,3 +284,25 @@ class TestPairing(unittest.TestCase):
 
         assert np.all(pairs1.features == pairs2.features), 'same seed, same X pairs'
         assert np.any(pairs1.features != pairs3.features), 'different seed, different X pairs'
+
+
+def test_pairing_keeps_feature_names():
+    instances = FeatureData(
+        features=np.arange(12, dtype=float).reshape(6, 2),
+        feature_names=['K39', 'Pb208'],
+        source_ids=np.array(['a', 'a', 'b', 'b', 'c', 'c']),
+    )
+    assert SourcePairing().pair(instances).feature_names == ['K39', 'Pb208']
+    assert InstancePairing().pair(instances).feature_names == ['K39', 'Pb208']
+
+
+def test_source_pairing_empty_result_keeps_feature_names():
+    # a single source with a single instance yields no pairs, but the feature names are kept
+    instances = FeatureData(
+        features=np.ones((1, 2)),
+        feature_names=['a', 'b'],
+        source_ids=np.array(['a']),
+    )
+    result = SourcePairing(ratio_limit=1).pair(instances, n_trace_instances=1, n_ref_instances=1)
+    assert len(result) == 0
+    assert result.feature_names == ['a', 'b']

@@ -323,6 +323,9 @@ class InstanceData(BaseModel, ABC):
         - `other` has the same fields
         - all fields have the same type
 
+        A field that is unset (``None``) is compatible with any value of the same kind, except numpy fields: a
+        numpy array cannot be concatenated with an unset field.
+
         Parameters
         ----------
         other : Any
@@ -340,7 +343,13 @@ class InstanceData(BaseModel, ABC):
             return False
 
         for field in self.all_fields:
-            if type(getattr(self, field)) is not type(getattr(other, field)):
+            value = getattr(self, field)
+            other_value = getattr(other, field)
+            if value is None or other_value is None:
+                if isinstance(value, np.ndarray) or isinstance(other_value, np.ndarray):
+                    return False
+                continue
+            if type(value) is not type(other_value):
                 return False
 
         return True
@@ -411,7 +420,9 @@ class InstanceData(BaseModel, ABC):
         """
         Apply a custom function to this InstanceData object.
 
-        The function `fn` is applied to all Numpy fields. Other fields are copied as-is.
+        The function `fn` is applied to all Numpy fields. Other fields are copied as-is, except that
+        :class:`~lir.data.models.FeatureData` drops `feature_names`, because `fn` may not preserve the correspondence
+        of the feature columns.
 
         Parameters
         ----------
@@ -567,8 +578,43 @@ class FeatureData(InstanceData):
     features: Annotated[np.ndarray, AfterValidator(_validate_features)]
     """An array of instance features, with one row per instance."""
 
+    feature_names: list[str] | None = None
+    """optional names of the features, one per value along the last dimension of `features`"""
+
     def __len__(self) -> int:
         return self.features.shape[0]
+
+    def replace_as(
+        self, datatype: type['InstanceDataType'], *, keep_feature_names: bool = False, **kwargs: Any
+    ) -> 'InstanceDataType':
+        """
+        Return a modified copy with updated data type and values.
+
+        Replacing `features` drops `feature_names` by default, because the new feature columns are not known to
+        correspond to the original ones (e.g. after PCA, column reordering, or an element-wise transform). Pass
+        ``keep_feature_names=True`` if the new feature columns still correspond to the original ones. A
+        ``feature_names`` value given explicitly in ``kwargs`` always takes precedence.
+
+        Parameters
+        ----------
+        datatype : type['InstanceDataType']
+            Value passed via ``datatype``.
+        keep_feature_names : bool
+            If True, keep `feature_names` even if `features` is replaced. The size of the last dimension of the features
+            must then stay the same. This is not checked explicitly: the `feature_names` validator of the new object
+            raises a ``ValidationError`` (a subclass of ``ValueError``) if the number of names does not match.
+        **kwargs : Any
+            Additional keyword arguments forwarded to the underlying call.
+
+        Returns
+        -------
+        'InstanceDataType'
+            Instance data object produced by this operation.
+        """
+        if 'features' in kwargs and not keep_feature_names:
+            kwargs.setdefault('feature_names', None)
+
+        return super().replace_as(datatype, **kwargs)
 
     @model_validator(mode='after')
     def check_matching_shapes(self) -> Self:
@@ -604,6 +650,33 @@ class FeatureData(InstanceData):
         """
         if not np.issubdtype(self.features.dtype, np.number):
             raise ValueError(f'features should be numeric; found: {self.features.dtype}')
+        return self
+
+    @model_validator(mode='after')
+    def check_feature_names(self) -> Self:
+        """
+        Validate the feature names against the shape of the features.
+
+        The number of names must match the number of feature columns, and the names must be unique, so that each
+        column can be identified unambiguously.
+
+        Returns
+        -------
+        Self
+            This feature-data object after feature name validation.
+        """
+        if self.feature_names is None:
+            return self
+
+        if len(self.feature_names) != self.features.shape[-1]:
+            raise ValueError(
+                f'feature_names must match the last dimension of the features; '
+                f'found {len(self.feature_names)} names for shape {self.features.shape}'
+            )
+
+        duplicates = sorted({name for name in self.feature_names if self.feature_names.count(name) > 1})
+        if duplicates:
+            raise ValueError(f'feature_names must be unique; found duplicates: {duplicates}')
         return self
 
 

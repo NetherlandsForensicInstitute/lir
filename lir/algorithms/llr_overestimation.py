@@ -79,6 +79,8 @@ def calc_llr_overestimation(
     - The relative frequencies are estimated by the median of smoothed fiducial distributions.
     - An interval around the LLR-overestimation can also be calculated using these fiducial distributions.
     - The average absolute LLR-overestimation (misestimation) can be used as single metric.
+    - If the IV-bounds and data ranges do not overlap (or only in a single point), the LLR-overestimation
+      cannot be determined and all `None` values are returned.
 
     Parameters
     ----------
@@ -98,7 +100,8 @@ def calc_llr_overestimation(
     Returns
     -------
     tuple[np.ndarray | None, np.ndarray | None, np.ndarray | None, float | None]
-        Tuple of LLR grid, overestimation best estimate, and overestimation interval, overestimation metric.
+        Tuple of LLR grid, overestimation best estimate, overestimation interval, and overestimation metric;
+        all `None` if the IV-bounds and data ranges do not overlap (or only in a single point).
     """
     # Calculate the extrapolation bounds; used as limits for the grid used to calculate the LLR-overestimation
     llr_min, llr_max = IVBounder().calculate_bounds(LLRData(features=llrs, hypothesis=y))

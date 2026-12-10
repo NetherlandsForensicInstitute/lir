@@ -41,6 +41,12 @@ def calc_fiducial_density_functions(
     tuple[np.ndarray, np.ndarray]
         Density-function values evaluated on `grid`: probability densities, and cumulative densities.
     """
+    # Check input data: equally spaced ascending grid,
+    if np.isinf(data).any():
+        raise ValueError('Data should not contain infinite values.')
+    grid_diff = np.unique(np.diff(grid))
+    if grid_diff.size != 1 or grid_diff <= 0:
+        raise ValueError('Grid must be equally spaced and ascending.')
     # Generate cdfs of the fiducial distributions: sorted random draws from a uniform distribution
     rng = np.random.default_rng(seed)
     cdf_data = np.sort(rng.uniform(size=(len(data), num_fids)), axis=0)
@@ -69,13 +75,17 @@ def calc_fiducial_density_functions(
     # Use a KDE-method to calculate the bandwidth, if not specified as number directly.
     if isinstance(bw, str):
         # If a method is specified (no value), use it to determine the bandwidth based on the data within the grid only
-        data_inrange = (data >= grid.min()) & (data <= grid.max())
+        data_inrange = data[(data >= grid.min()) & (data <= grid.max())]
+        if data_inrange.size == 0:
+            raise ValueError('No data within range to determine KDE bandwidth on.')
+        if bw == 'silverman' and np.percentile(data_inrange, 1) == np.percentile(data_inrange, 99):
+            raise ValueError('Silverman method not possible because of too many identical values; use a different '
+                             'method or pick the bandwidth manually.')
         kde_h = NaiveKDE(bw=bw).fit(data[data_inrange])
         bw = kde_h.bw
-    else:
-        bw = bw
     # Derive the window size from the KDE kernel bandwidth and the distance between two adjacent grid points
     half_window = int(2 * bw / np.diff(grid)[0])
+    half_window = max(1, half_window)
     window_length = 2 * half_window + 1
     # Construct the extended grid based on the half window size; and calculate the cdfs at the grid by interpolation
     grid_diff = np.diff(grid[:2])[0]
@@ -84,6 +94,8 @@ def calc_fiducial_density_functions(
     extended_grid = np.concatenate((extension_left, grid, extension_right))
     cdf_extended_grid = np.real(f_interp(extended_grid))
     # Set all shared inputs for the low-order Savitzky-Golay filtering
+    if poly_order >= window_length:
+        raise ValueError('Polynomial order must be less than the window length.')
     kwargs = {'window_length': window_length, 'polyorder': poly_order, 'delta': grid_diff, 'axis': 0, 'mode': 'nearest'}
     # Calculate pdfs (1st derivative) or cdfs (no derivative), while also performing smoothing/noise-reduction
     pdf_extended_grid = savgol_filter(x=cdf_extended_grid, deriv=1, **kwargs)

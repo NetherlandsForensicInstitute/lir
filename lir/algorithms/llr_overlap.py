@@ -12,7 +12,7 @@ def calc_llr_overlap(
     num_grid_points: int = 100,
     alpha: float = 0.05,
     **kwargs: Any,
-) -> tuple[float, np.ndarray]:
+) -> tuple[float | None, np.ndarray | None]:
     """
     Calculate the LLR-overlap of an LR-system.
 
@@ -42,8 +42,12 @@ def calc_llr_overlap(
     Returns
     -------
     tuple[float, np.ndarray]
-        Tuple of LLR overlap best estimate, and overlap interval.
+        Tuple of LLR overlap best estimate, and overlap interval;
+        or all `None` if the input do not allow the overlap to be calculated.
     """
+    # First check the input data: we need at least 2 LLR values, no infinite LLRs, and both hypotheses
+    if np.unique(llrs).size < 2 or np.isinf(llrs).any() or np.unique(y).size != 2:
+        return None, None
     # Calculate the LLR-overlap: integrate the area under the line defined by the lowest of the two distributions.
     # First find the grid point locations where there is a change in which of the two distributions is the lowest.
     # Generally, H1 is the lowest at the minimum LLR, H2 is the lowest at the maximum LLR, and there is one location

@@ -122,7 +122,8 @@ lint.select = [
 lint.per-file-ignores = {"!lir/*" = [
     "D",     # Ignore missing docstrings in tests.
     "S101",  # Allow use of assert in tests.
-]} 
+    "S301",  # Pickle round-trips in tests are deliberate and only use trusted data.
+]}
 lint.pydocstyle.convention = "numpy"
 
 [tool.mypy]

@@ -22,7 +22,7 @@ def calc_llr_overlap(
     - For a perfectly separating system, the LLR-overlap is 0: the two distributions do not overlap at all.
     - An LLR-overlap of 1 indicates that the two distributions are completely the same, no discrimination is possible.
     - It is calculated based on smoothed fiducial distributions of the H1-LLR and H2-LLR datasets.
-    - The median of the these distributions is used as best estimate; an interval can also be calculated.
+    - The median of these distributions is used as best estimate; an interval can also be calculated.
 
     Parameters
     ----------
@@ -33,7 +33,7 @@ def calc_llr_overlap(
     bw : tuple[str | float, str | float], optional
         Bandwidth specifications for KDEs of H1 and H2.
     num_grid_points : int, optional
-        Number of grid points used when calculating the overestimation and overlap.
+        Number of grid points used when calculating the overlap.
     alpha : float, optional
         Confidence level used for the interval.
     **kwargs : Any
@@ -43,7 +43,7 @@ def calc_llr_overlap(
     -------
     tuple[float, np.ndarray]
         Tuple of LLR overlap best estimate, and overlap interval;
-        or all `None` if the input do not allow the overlap to be calculated.
+        or all `None` if the inputs do not allow the overlap to be calculated.
     """
     # First check the input data: we need at least 2 LLR values, no infinite LLRs, and both hypotheses
     if np.unique(llrs).size < 2 or np.isinf(llrs).any() or np.unique(y).size != 2:
@@ -66,9 +66,9 @@ def calc_llr_overlap(
     h2_stop = np.concatenate((row_false, h1_below_h2[1:,] > h1_below_h2[:-1,])) * 1
     h2_start = np.concatenate((1 - row_start, (h1_below_h2[1:,] < h1_below_h2[:-1,]) * 1))
     # Get the overlap by summing over the differences in cumulative density functions between the end and start points.
-    llr_overlaps = (
-        np.sum(cdfs_fid_h1 * h1_stop - cdfs_fid_h1 * h1_start + cdfs_fid_h2 * h2_stop - cdfs_fid_h2 * h2_start, axis=0)
-        + 1
+    # It is assumed that both cdfs start at 0 and end at 1. The last +1 is needed to close the last part.
+    llr_overlaps = (np.sum(cdfs_fid_h1 * h1_stop - cdfs_fid_h1 * h1_start +
+                           cdfs_fid_h2 * h2_stop - cdfs_fid_h2 * h2_start, axis=0) + 1
     )
     # Calculate the desired percentiles
     percentages = (100 * alpha / 2, 50, 100 * (1 - alpha / 2))

@@ -102,12 +102,15 @@ def calc_llr_overestimation(
     """
     # Calculate the extrapolation bounds; used as limits for the grid used to calculate the LLR-overestimation
     llr_min, llr_max = IVBounder().calculate_bounds(LLRData(features=llrs, hypothesis=y))
-    if (llr_min is None) or (llr_max is None) or (llr_min >= llr_max):
-        # There is no overlap between the H1- and H2-distributions: LR-systems properties cannot be determined.
+    if (llr_min is None) or (llr_max is None):
+        # Stop if the IV-bounds could not be determined.
         return None, None, None, None
     # Also take into account the lowest and highest data values per hypothesis
     llr_min = np.max((llr_min, np.min(llrs[y == 0]), np.min(llrs[y == 1])))
     llr_max = np.min((llr_max, np.max(llrs[y == 0]), np.max(llrs[y == 1])))
+    if llr_min >= llr_max:
+        # Stop in case of no overlap between the H1- and H2-distributions: LR-systems properties cannot be determined.
+        return None, None, None, None
     llr_grid = np.linspace(llr_min, llr_max, num_grid_points)
     # Calculate smoothed pdf's and cdf's of fiducial distributions of the two observed LLR-sets
     pdfs_fid_h1, cdfs_fid_h1 = calc_fiducial_density_functions(llrs[y == 1], llr_grid, bw=bw[0], **kwargs)

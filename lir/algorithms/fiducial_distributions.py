@@ -44,7 +44,7 @@ def calc_fiducial_density_functions(
     # Check input data: equally spaced ascending grid,
     if np.isinf(data).any():
         raise ValueError('Data should not contain infinite values.')
-    grid_diff = np.unique(np.diff(grid))
+    grid_diff = np.unique(np.round(np.diff(grid), 12))
     if grid_diff.size != 1 or grid_diff <= 0:
         raise ValueError('Grid must be equally spaced and ascending.')
     # Generate cdfs of the fiducial distributions: sorted random draws from a uniform distribution
@@ -83,7 +83,7 @@ def calc_fiducial_density_functions(
                 'Silverman method not possible because of too many identical values; use a different method or pick '
                 'the bandwidth manually.'
             )
-        kde_h = NaiveKDE(bw=bw).fit(data[data_inrange])
+        kde_h = NaiveKDE(bw=bw).fit(data_inrange)
         bw = kde_h.bw
     # Derive the window size from the KDE kernel bandwidth and the distance between two adjacent grid points
     half_window = int(2 * bw / np.diff(grid)[0])

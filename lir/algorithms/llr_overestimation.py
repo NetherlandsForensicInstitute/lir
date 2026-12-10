@@ -72,6 +72,8 @@ def calc_llr_overestimation(
     (2) the empirical LRs; the ratio's between the relative frequencies of the H1-LLRs and H2-LLRs.
 
     - It quantifies the deviation from the requirement that 'the LR of the LR is the LR': the 'LR-consistency'.
+    - The empirical LRs can only be determined in the LLR-range where both H1-LLRs and H2-LLRs are available.
+    - The LLR-range used is determined based on extrapolation bounds and the limits of the two data sets.
     - For a perfect LR-system, the LLR-overestimation is 0: the system and empirical LRs are the same.
     - A positive LLR-overestimation indicates that the system LRs are too high, compared to the empirical LRs.
     - An LLR-overestimation of +1 indicates that the system LRs are too high by a factor of 10.
@@ -98,7 +100,8 @@ def calc_llr_overestimation(
     Returns
     -------
     tuple[np.ndarray | None, np.ndarray | None, np.ndarray | None, float | None]
-        Tuple of LLR grid, overestimation best estimate, and overestimation interval, overestimation metric.
+        Tuple of LLR grid, overestimation best estimate, and overestimation interval, overestimation metric;
+        or all `None` if the extrapolation bounds could not be determined, or there is no overlap in the data ranges.
     """
     # Calculate the extrapolation bounds; used as limits for the grid used to calculate the LLR-overestimation
     llr_min, llr_max = IVBounder().calculate_bounds(LLRData(features=llrs, hypothesis=y))

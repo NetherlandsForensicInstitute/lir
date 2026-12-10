@@ -177,7 +177,11 @@ def llr_overlap(llr_data: LLRData, **kwargs: Any) -> float:
         Overlapping area of the distributions of H1-LLRs and H2-LLRs.
     """
     llrs, y = llr_data.llrs, llr_data.require_labels
-    return calc_llr_overlap(llrs, y, **kwargs)[0]
+    overlap = calc_llr_overlap(llrs, y, **kwargs)[0]
+    if overlap is not None:
+        return overlap
+    else:
+        return np.nan
 
 
 def llr_upper_bound(llrs: LLRData) -> float | None:

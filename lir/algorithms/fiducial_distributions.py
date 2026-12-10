@@ -79,8 +79,10 @@ def calc_fiducial_density_functions(
         if data_inrange.size == 0:
             raise ValueError('No data within range to determine KDE bandwidth on.')
         if bw == 'silverman' and np.percentile(data_inrange, 1) == np.percentile(data_inrange, 99):
-            raise ValueError('Silverman method not possible because of too many identical values; use a different '
-                             'method or pick the bandwidth manually.')
+            raise ValueError(
+                'Silverman method not possible because of too many identical values; use a different method or pick '
+                'the bandwidth manually.'
+            )
         kde_h = NaiveKDE(bw=bw).fit(data[data_inrange])
         bw = kde_h.bw
     # Derive the window size from the KDE kernel bandwidth and the distance between two adjacent grid points

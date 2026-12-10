@@ -67,8 +67,9 @@ def calc_llr_overlap(
     h2_start = np.concatenate((1 - row_start, (h1_below_h2[1:,] < h1_below_h2[:-1,]) * 1))
     # Get the overlap by summing over the differences in cumulative density functions between the end and start points.
     # It is assumed that both cdfs start at 0 and end at 1. The last +1 is needed to close the last part.
-    llr_overlaps = (np.sum(cdfs_fid_h1 * h1_stop - cdfs_fid_h1 * h1_start +
-                           cdfs_fid_h2 * h2_stop - cdfs_fid_h2 * h2_start, axis=0) + 1
+    llr_overlaps = (
+        np.sum(cdfs_fid_h1 * h1_stop - cdfs_fid_h1 * h1_start + cdfs_fid_h2 * h2_stop - cdfs_fid_h2 * h2_start, axis=0)
+        + 1
     )
     # Calculate the desired percentiles
     percentages = (100 * alpha / 2, 50, 100 * (1 - alpha / 2))

@@ -10,7 +10,7 @@ def calc_fiducial_density_functions(
     data: np.ndarray,
     grid: np.ndarray,
     num_fids: int = 1000,
-    seed: None | int = None,
+    seed: None | int = 0,
     interp_type: Literal['linear', 'nearest', 'nearest-up', 'zero', 'slinear', 'quadratic', 'cubic', 'previous', 'next']
     | int = 'linear',
     bw: str | float = 'silverman',
@@ -28,7 +28,7 @@ def calc_fiducial_density_functions(
     num_fids : int, optional
         Number of fiducial distributions to generate.
     seed : int | None, optional
-        Random seed for fiducial sampling.
+        Random seed for fiducial sampling. Defaults to 0, for reproducibility.
     interp_type : str, optional
         Type of interpolation to use, when estimating values at grid points instead of data points.
     bw : str | float, optional
@@ -41,12 +41,17 @@ def calc_fiducial_density_functions(
     tuple[np.ndarray, np.ndarray]
         Density-function values evaluated on `grid`: probability densities, and cumulative densities.
     """
-    # Check input data: equally spaced ascending grid,
+    # Check input data: no infinite values, equally spaced ascending grid, non-negative number of fiducial distributions
     if np.isinf(data).any():
         raise ValueError('Data should not contain infinite values.')
     grid_diff = np.unique(np.round(np.diff(grid), 12))
     if grid_diff.size != 1 or grid_diff <= 0:
         raise ValueError('Grid must be equally spaced and ascending.')
+    if num_fids <= 0:
+        raise ValueError(
+            'Number of fiducial distributions must be greater than zero. For example, for an `alpha` of 0.05 a value '
+            'for `num_fids` of at least (1/0.05)^2 = 400 is recommended.'
+        )
     # Generate cdfs of the fiducial distributions: sorted random draws from a uniform distribution
     rng = np.random.default_rng(seed)
     cdf_data = np.sort(rng.uniform(size=(len(data), num_fids)), axis=0)

@@ -34,6 +34,10 @@ Other metrics may have practical use as well. See the table below for a list of 
 +----------------------------------+--------------------------------+---------------------------------------+
 | expected LR for both hypotheses  | discrimination                 |                                       |
 +----------------------------------+--------------------------------+---------------------------------------+
+| LLR misestimation                | consistency                    | :meth:`~lir.metrics.llr_misestimation`|
++----------------------------------+--------------------------------+---------------------------------------+
+| LLR overlap                      | discrimination                 | :meth:`~lir.metrics.llr_overlap`      |
++----------------------------------+--------------------------------+---------------------------------------+
 
 By definition, the log likelihood ratio cost :meth:`~lir.metrics.cllr` equals :meth:`~lir.metrics.cllr_min` + :meth:`~lir.metrics.cllr_cal`.
 

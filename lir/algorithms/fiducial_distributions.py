@@ -83,7 +83,8 @@ def calc_fiducial_density_functions(
         data_inrange = data[(data >= grid.min()) & (data <= grid.max())]
         if data_inrange.size == 0:
             raise ValueError('No data within range to determine KDE bandwidth on.')
-        if bw == 'silverman' and np.percentile(data_inrange, 1) == np.percentile(data_inrange, 99):
+        # KDEpy's Silverman's rule falls back with a warning when the IQR is zero; raise a specific error instead
+        if bw == 'silverman' and np.percentile(data_inrange, 25) == np.percentile(data_inrange, 75):
             raise ValueError(
                 'Silverman method not possible because of too many identical values; use a different method or pick '
                 'the bandwidth manually.'

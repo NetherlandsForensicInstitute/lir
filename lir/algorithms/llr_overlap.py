@@ -41,9 +41,15 @@ def calc_llr_overlap(
 
     Returns
     -------
-    tuple[float, np.ndarray]
+    tuple[float | None, np.ndarray | None]
         Tuple of LLR overlap best estimate, and overlap interval;
         or all `None` if the inputs do not allow the overlap to be calculated.
+
+    Raises
+    ------
+    ValueError
+        If the fiducial density functions cannot be calculated, for example because a bandwidth cannot be
+        determined for the specified method.
     """
     # First check the input data: we need at least 2 LLR values, no infinite LLRs, and both hypotheses
     if np.unique(llrs).size < 2 or np.isinf(llrs).any() or np.unique(y).size != 2:

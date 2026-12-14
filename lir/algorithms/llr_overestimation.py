@@ -104,7 +104,7 @@ def calc_llr_overestimation(
     Returns
     -------
     tuple[np.ndarray | None, np.ndarray | None, np.ndarray | None, float | None]
-        Tuple of LLR grid, overestimation best estimate, and overestimation interval, overestimation metric;
+        Tuple of LLR grid, overestimation best estimate, overestimation interval, and overestimation metric;
         or all `None` if the data does not contain both hypotheses, the extrapolation bounds could not be determined,
         or there is no overlap in the data ranges.
     """

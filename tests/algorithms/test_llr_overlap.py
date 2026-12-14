@@ -77,7 +77,7 @@ def test_llr_overlap_metric_no_overlap():
     llrs = np.log10(np.concatenate((lr_h1, lr_h2)))
     y = np.concatenate((np.ones(len(lr_h1)), np.zeros(len(lr_h2))))
     llr_data = LLRData(features=llrs, hypothesis=y)
-    np.testing.assert_almost_equal(0, llr_overlap(llr_data, bw=[1e-2, 1e-2], seed=42))
+    np.testing.assert_almost_equal(0, llr_overlap(llr_data, bw=(1e-2, 1e-2), seed=42))
 
 
 def test_llr_overlap_metric_full_overlap():

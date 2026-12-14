@@ -10,7 +10,7 @@ def calc_fiducial_density_functions(
     data: np.ndarray,
     grid: np.ndarray,
     num_fids: int = 1000,
-    seed: None | int = 0,
+    seed: int | None = 0,
     interp_type: Literal['linear', 'nearest', 'nearest-up', 'zero', 'slinear', 'quadratic', 'cubic', 'previous', 'next']
     | int = 'linear',
     bw: str | float = 'silverman',

@@ -26,6 +26,10 @@ def plot_llr_overestimation(
     An interval around the LLR-overestimation can be calculated using fiducial distributions. The average absolute
     LLR-overestimation can be used as single metric.
 
+    .. note::
+        The `num_fids` argument of earlier versions, which could be set to 0 to skip the interval, was replaced by
+        `include_interval`; specifying `num_fids` is no longer supported.
+
     Parameters
     ----------
     llrdata : LLRData

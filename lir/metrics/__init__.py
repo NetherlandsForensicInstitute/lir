@@ -133,8 +133,9 @@ def llr_misestimation(llr_data: LLRData, **kwargs: Any) -> float:
     """
     Calculate the LLR-misestimation: a metric for the consistency ('calibration') of an LR-system.
 
-    A perfectly consistent LR-system has an LLR-misestimation of 0. A value of 1 means that the system LRs have on
-    average a factor 10 absolute mismatch with the empirical LRs. See
+    The LLR-misestimation is the mean absolute value of the LLR-overestimation: the smaller the value, the better
+    the consistency of the LR-system. A perfectly consistent LR-system has an LLR-misestimation of 0. A value of 1
+    means that the system LRs have on average a factor 10 absolute mismatch with the empirical LRs. See
     :func:`lir.algorithms.llr_overestimation.calc_llr_overestimation` for more details.
 
     Parameters
@@ -161,8 +162,10 @@ def llr_overlap(llr_data: LLRData, **kwargs: Any) -> float:
     """
     Calculate the LLR-overlap: a metric for the discrimination of an LR-system.
 
-    A perfectly discriminating/separating LR-system has an LLR-overlap of 0. An uninformative LR-system has an
-    LLR-overlap of 1: the distributions of the H1-LLRs and H2-LLRs completely overlap, they are the same. See
+    The LLR-overlap is the area under the pointwise minimum of the density functions of the H1-LLRs and H2-LLRs:
+    the smaller the overlap, the better the discrimination of the LR-system. A perfectly discriminating/separating
+    LR-system has an LLR-overlap of 0. An uninformative LR-system has an LLR-overlap of 1: the distributions of
+    the H1-LLRs and H2-LLRs completely overlap, they are the same. See
     :func:`lir.algorithms.llr_overlap.calc_llr_overlap` for more details.
 
     Parameters
@@ -175,7 +178,8 @@ def llr_overlap(llr_data: LLRData, **kwargs: Any) -> float:
     Returns
     -------
     float
-        Overlapping area of the distributions of H1-LLRs and H2-LLRs.
+        Overlapping area of the distributions of H1-LLRs and H2-LLRs, or `np.nan` when the overlap cannot be
+        calculated.
     """
     llrs, y = llr_data.llrs, llr_data.require_labels
     overlap = calc_llr_overlap(llrs, y, **kwargs)[0]

@@ -134,7 +134,8 @@ def llr_misestimation(llr_data: LLRData, **kwargs: Any) -> float:
     Calculate the LLR-misestimation: a metric for the consistency ('calibration') of an LR-system.
 
     A perfectly consistent LR-system has an LLR-misestimation of 0. A value of 1 means that the system LRs have on
-    average a factor 10 absolute mismatch with the empirical LRs. See `calc_llr_overestimation` for more details.
+    average a factor 10 absolute mismatch with the empirical LRs. See
+    :func:`lir.algorithms.llr_overestimation.calc_llr_overestimation` for more details.
 
     Parameters
     ----------
@@ -162,7 +163,7 @@ def llr_overlap(llr_data: LLRData, **kwargs: Any) -> float:
 
     A perfectly discriminating/separating LR-system has an LLR-overlap of 0. An uninformative LR-system has an
     LLR-overlap of 1: the distributions of the H1-LLRs and H2-LLRs completely overlap, they are the same. See
-    `calc_llr_overlap` for more details.
+    :func:`lir.algorithms.llr_overlap.calc_llr_overlap` for more details.
 
     Parameters
     ----------

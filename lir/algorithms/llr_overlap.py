@@ -37,7 +37,7 @@ def calc_llr_overlap(
     alpha : float, optional
         Confidence level used for the interval.
     **kwargs : Any
-        Additional arguments passed to `calc_fiducial_density_functions`.
+        Additional arguments passed to :func:`lir.algorithms.fiducial_distributions.calc_fiducial_density_functions`.
 
     Returns
     -------

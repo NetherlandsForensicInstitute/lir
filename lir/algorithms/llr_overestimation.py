@@ -35,7 +35,8 @@ def plot_llr_overestimation(
     ax : plt.Axes, optional
         Matplotlib axes to plot into.
     **kwargs : Any
-        Additional arguments passed to `calc_llr_overestimation` and/or `calc_fiducial_density_functions`.
+        Additional arguments passed to :func:`calc_llr_overestimation` and/or
+        :func:`lir.algorithms.fiducial_distributions.calc_fiducial_density_functions`.
     """
     llrs, y = llrdata.llrs, llrdata.hypothesis
     if y is None:

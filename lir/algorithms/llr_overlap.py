@@ -41,7 +41,7 @@ def calc_llr_overlap(
 
     Returns
     -------
-    tuple[float, np.ndarray]
+    tuple[float | None, np.ndarray | None]
         Tuple of LLR overlap best estimate, and overlap interval;
         or all `None` if the inputs do not allow the overlap to be calculated.
     """

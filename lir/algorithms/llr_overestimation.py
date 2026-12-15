@@ -101,9 +101,13 @@ def calc_llr_overestimation(
     Returns
     -------
     tuple[np.ndarray | None, np.ndarray | None, np.ndarray | None, float | None]
-        Tuple of LLR grid, overestimation best estimate, and overestimation interval, overestimation metric;
-        or all `None` if the extrapolation bounds could not be determined, or there is no overlap in the data ranges.
+        Tuple of LLR grid, overestimation best estimate, overestimation interval, and overestimation metric;
+        or all `None` if the data does not contain both hypotheses, the extrapolation bounds could not be determined,
+        or there is no overlap in the data ranges.
     """
+    # Check the input data: both hypotheses are needed to calculate the LLR-overestimation
+    if np.unique(y).size != 2:
+        return None, None, None, None
     # Calculate the extrapolation bounds; used as limits for the grid used to calculate the LLR-overestimation
     llr_min, llr_max = IVBounder().calculate_bounds(LLRData(features=llrs, hypothesis=y))
     if (llr_min is None) or (llr_max is None):

@@ -101,7 +101,7 @@ class CsvWriter(Transformer):
 
     def apply[DataType: InstanceData](self, instances: DataType) -> DataType:
         """
-        Write numpy feature vector to CSV output file.
+        Write the selected fields of the instances to the CSV output file.
 
         Parameters
         ----------
@@ -111,7 +111,7 @@ class CsvWriter(Transformer):
         Returns
         -------
         InstanceData
-            FeatureData object parsed from the source.
+            The input instances, unmodified.
         """
         # initialize the csv builder
         write_mode = 'w' if self.n_batches == 0 else 'a'

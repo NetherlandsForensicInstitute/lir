@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lir import InstanceData, Transformer
+from lir import FeatureData, InstanceData, Transformer
 from lir.config.base import ConfigValue, config_parser, pop_field
 from lir.data.io import DataFileBuilderCsv
 
@@ -17,6 +17,8 @@ class CsvWriter(Transformer):
 
     This might be used to obtain temporary or intermediate results for logging or debugging
     purposes.
+
+    The feature columns are named as described by :meth:`~lir.data.io.DataFileBuilderCsv.add_feature_columns`.
 
     Parameters
     ----------
@@ -69,10 +71,33 @@ class CsvWriter(Transformer):
         """
         return instances
 
+    def _add_field(self, csv_builder: DataFileBuilderCsv, instances: InstanceData, field: str) -> None:
+        """
+        Add a single field of `instances` as columns to the csv builder.
+
+        The `features` field of feature data is added through
+        :meth:`~lir.data.io.DataFileBuilderCsv.add_feature_columns`, so that the feature names are used as column
+        headers if they are available. All other fields are written as-is.
+
+        Parameters
+        ----------
+        csv_builder : DataFileBuilderCsv
+            CSV builder used to accumulate output.
+        instances : InstanceData
+            Instance data containing the field to be written.
+        field : str
+            Name of the field to be written.
+        """
+        if field == 'features' and isinstance(instances, FeatureData):
+            csv_builder.add_feature_columns(instances.features, field, instances.feature_names)
+        else:
+            csv_builder.add_column(getattr(instances, field), field)
+
     def _add_fields(self, csv_builder: DataFileBuilderCsv, instances: InstanceData, fields: list[str]) -> None:
         for field in fields:
-            if not self.exclude_fields or field not in self.exclude_fields:
-                csv_builder.add_column(getattr(instances, field), field)
+            if self.exclude_fields and field in self.exclude_fields:
+                continue
+            self._add_field(csv_builder, instances, field)
 
     def apply[DataType: InstanceData](self, instances: DataType) -> DataType:
         """

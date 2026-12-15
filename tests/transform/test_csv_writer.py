@@ -58,13 +58,20 @@ def test_csv_writer_paired_features_use_feature_names(tmp_path: Path):
 
 
 def test_csv_writer_single_named_feature(tmp_path: Path):
-    output_file = tmp_path / 'features.csv'
-    named = FeatureData(features=np.arange(3).reshape(3, 1), feature_names=['a'])
-    CsvWriter(output_file, include_batch_number=False, include_fields=['features']).apply(named)
+    output_file = tmp_path / 'named.csv'
+    instances = FeatureData(features=np.arange(3).reshape(3, 1), feature_names=['a'])
+
+    CsvWriter(output_file, include_batch_number=False, include_fields=['features']).apply(instances)
+
     assert output_file.read_text().splitlines()[0] == 'features.a'
 
-    unnamed = FeatureData(features=np.arange(3).reshape(3, 1))
-    CsvWriter(output_file, include_batch_number=False, include_fields=['features']).apply(unnamed)
+
+def test_csv_writer_single_unnamed_feature(tmp_path: Path):
+    output_file = tmp_path / 'unnamed.csv'
+    instances = FeatureData(features=np.arange(3).reshape(3, 1))
+
+    CsvWriter(output_file, include_batch_number=False, include_fields=['features']).apply(instances)
+
     assert output_file.read_text().splitlines()[0] == 'features'
 
 

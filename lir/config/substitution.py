@@ -126,6 +126,58 @@ class CategoricalHyperparameter(Hyperparameter):
         return self._options
 
 
+class ClusteredHyperparameter(CategoricalHyperparameter):  # numpydoc ignore=PR02
+    """
+    A hyperparameter that varies several configuration paths at once.
+
+    A *cluster* is a set of parameters that are changed together, so this type is useful when the value of one
+    parameter depends on the value of another. For example, the calibration settings may depend on which classifier
+    is used. Instead of a single ``path``, each option declares a list of *substitutions*: dot-separated paths
+    together with the value to write at that path. When an option is selected, all of its substitutions are applied
+    at the same time.
+
+    A clustered hyperparameter has the following fields in a YAML configuration:
+
+    - ``name``: a descriptive name for this hyperparameter
+    - ``options``: a list of options
+
+    Each option has the following fields:
+
+    - ``option_name``: a descriptive name for this option
+    - ``substitutions``: a list of substitutions, each with a ``path`` and a ``value`` field
+
+    Example configuration:
+
+    .. code-block:: yaml
+
+        lrsystem_parameters:
+          - name: clf
+            options:
+              - option_name: svm_and_kde
+                substitutions:
+                  - path: comparing.steps.clf
+                    value:
+                      method: svm
+                  - path: comparing.steps.calibration
+                    value:
+                      method: kde
+                      bandwidth: silverman
+              - option_name: logit
+                substitutions:
+                  - path: comparing.steps.clf
+                    value: logistic_regression
+                  - path: comparing.steps.calibration
+                    value: identity
+
+    Parameters
+    ----------
+    name : str
+        Hyperparameter name.
+    options : list[HyperparameterOption]
+        Available options; each option maps one or more configuration paths to a value.
+    """
+
+
 def _parse_categorical_option(spec: Any, path: str, option_index: int | None) -> HyperparameterOption:
     """
     Parse one categorical option specification.
@@ -279,19 +331,11 @@ def _parse_clustered_option(spec: ConfigValue) -> HyperparameterOption:
 
 
 @config_parser
-def parse_clustered(spec: ConfigValue, output_path: Path) -> CategoricalHyperparameter:
+def parse_clustered(spec: ConfigValue, output_path: Path) -> ClusteredHyperparameter:
     """
     Parse the configuration section of a clustered hyperparameter.
 
-    A cluster is a set of parameters that are changed at the same time.
-
-    A clustered hyperparameter has the following fields in a YAML configuration:
-    - name (optional): a descriptive name for this hyperparameter
-    - options: a list of options
-
-    Each option has the following fields:
-    - option_name: a descriptive name for this option
-    - substitutions: a list of substitutions, with a `path` and `value` field each
+    See :class:`ClusteredHyperparameter` for a description of the supported fields and an example configuration.
 
     Parameters
     ----------
@@ -302,14 +346,14 @@ def parse_clustered(spec: ConfigValue, output_path: Path) -> CategoricalHyperpar
 
     Returns
     -------
-    CategoricalHyperparameter
+    ClusteredHyperparameter
         Parsed clustered hyperparameter.
     """
     parameter_name = pop_field(spec, 'name', validate=str)
     options = pop_field(spec, 'options')
     options = [_parse_clustered_option(option) for option in options]
     check_is_empty(spec)
-    return CategoricalHyperparameter(parameter_name, options)
+    return ClusteredHyperparameter(parameter_name, options)
 
 
 @config_parser

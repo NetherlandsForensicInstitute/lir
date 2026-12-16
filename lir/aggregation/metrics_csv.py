@@ -41,8 +41,7 @@ class WriteMetricsToCsv(Aggregation):
 
     def __init__(self, path: Path | str, columns: Mapping[str, Callable]):
         self.path = Path(path)
-        self._file: IO[Any] | None = None
-        self._writer: csv.DictWriter | None = None
+        self._files: dict[Path, tuple[IO[Any], csv.DictWriter]] = {}
         self.columns = columns
 
     @staticmethod
@@ -53,9 +52,18 @@ class WriteMetricsToCsv(Aggregation):
             LOG.warning(f'{message}: {e}')
             return ''
 
+    def _path_for_data(self, data: AggregationData) -> Path:
+        path = self.path
+        if data.category_prefix:
+            path = path.with_name(f'{data.category_prefix}_{path.name}')
+        return data.resolve_path_for_experiment(path)
+
     def report(self, data: AggregationData) -> None:
         """
         Write the metrics to CSV.
+
+        When called from a :class:`~lir.aggregation.SubsetAggregation`, the CSV file name is prefixed with the category
+        field name, so categorized metrics are written to a separate file (e.g. ``Type1_metrics.csv``).
 
         Parameters
         ----------
@@ -76,19 +84,22 @@ class WriteMetricsToCsv(Aggregation):
 
         results = OrderedDict([(k, str(v)) for k, v in data.parameters.items()] + metrics)
 
-        # Record column header names only once to the CSV
-        if self._writer is None:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            self._file = open(data.resolve_path_for_experiment(self.path), 'w', newline='')  # noqa: SIM115
-            self._writer = csv.DictWriter(self._file, fieldnames=results.keys())
-            self._writer.writeheader()
-        self._writer.writerow(results)
-        self._file.flush()  # type: ignore
+        path = self._path_for_data(data)
+        if path not in self._files:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            file_handle: IO[Any] = open(path, 'w', newline='')  # noqa: SIM115
+            writer = csv.DictWriter(file_handle, fieldnames=results.keys())
+            writer.writeheader()
+            self._files[path] = (file_handle, writer)
+        file_handle, writer = self._files[path]
+        writer.writerow(results)
+        file_handle.flush()
 
     def close(self) -> None:
-        """Ensure the CSV file is properly closed after writing."""
-        if self._file:
-            self._file.close()
+        """Ensure all CSV files are properly closed after writing."""
+        for file, _ in self._files.values():
+            file.close()
+        self._files.clear()
 
 
 @config_parser(

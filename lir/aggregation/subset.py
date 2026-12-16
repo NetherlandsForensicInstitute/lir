@@ -29,6 +29,8 @@ class SubsetAggregation(Aggregation):
       categories.
     - `experiment_output_dir` is unchanged.
     - `run_output_dir` is modified to be unique within an experiment, even across categories.
+    - `category_prefix` is set to the category field name, allowing aggregations to distinguish categorized output from
+      experiment-level output.
 
     In a configuration file, the aggregation is used in the ``output`` section, and is referred to as `by_category`.
     Example of use:
@@ -67,6 +69,9 @@ class SubsetAggregation(Aggregation):
             The aggregated data to be reported.
         """
         run_name_prefix = f'{data.run_name}_' if data.run_name else ''
+        category_prefix = (
+            f'{data.category_prefix}_{self.category_field}' if data.category_prefix else self.category_field
+        )
         for category, subset in get_instances_by_category(check_not_none(data.llrdata), self.category_field):
             category_str = '_'.join(str(v) for v in category.reshape(-1))
             run_name = f'{run_name_prefix}{category_str}'
@@ -76,6 +81,7 @@ class SubsetAggregation(Aggregation):
                 parameters=data.parameters | {self.category_field: category_str},
                 run_name=run_name,
                 run_output_dir=data.run_output_dir / f'{self.category_field}={category_str}',
+                category_prefix=category_prefix,
             )
 
             self.aggregation_method.report(category_data)

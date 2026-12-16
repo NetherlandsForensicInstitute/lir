@@ -8,6 +8,7 @@ This guide outlines the process for setting up the project, reporting issues, pr
 
 1. [Setting up the project locally](#setting-up-the-project-locally)
 2. [Ways to contribute](#ways-to-contribute)
+3. [Using coding agents](#using-coding-agents)
 
 
 ## Setting up the project locally
@@ -138,3 +139,37 @@ Please also modify the README, wiki, or inline documentation as needed.
 ### 7. Contact
 
 - If you have any questions or suggestions, please open an issue
+
+---
+
+## Using coding agents
+
+Coding agents (for example LLM-based coding assistants) can be a great help when working in this repository, but they
+require the same care as any other contributor. The following principles and workflows apply when using coding agents.
+
+When a coding agent works in this repository, point it at the `AGENTS.md` file in the repository root, which contains
+the general instructions and conventions for agents working on this project.
+
+### Basic principles
+
+- All code should be seen, understood, and approved by two pairs of eyes, either author or reviewer (e.g. one author
+  and one reviewer)
+- Coding agents can assist, but they do not replace human eyes
+- It should be transparent which tasks are executed by AI, e.g. by marking a pull request or a review as AI-generated,
+  such as starting its description with `This pull request is AI-generated` or `This review is AI-generated`
+
+### Workflow 1: AI-assisted code generation
+
+1. The agent turns an issue into a draft pull request
+2. The human owner of the issue works on the pull request, optionally with the help of the agent
+3. When satisfied, the owner marks the pull request "ready for review"
+4. A human reviews the pull request
+5. Return to step 2 until all comments are resolved and the pull request is approved and ready to be merged
+
+### Workflow 2: AI-assisted review
+
+1. A human developer turns an issue into a pull request
+2. The agent reviews the pull request
+3. The author revises the pull request and/or responds to the review comments
+4. A human reviews the pull request
+5. Return to step 3 until all comments are resolved and the pull request is approved and ready to be merged

@@ -268,7 +268,57 @@ Still, we may not be satisfied, because we want to use more than one module for 
 Output
 ------
 
-The output section declares how to aggregate the results from the test set.
+The output section declares how to aggregate the results from the test set. Each entry refers to an output method by
+its ``method`` name. For example, the configuration below writes the metrics of each run to ``metrics.csv`` in the
+experiment output directory, and draws a PAV plot for each run in the run output directory:
+
+.. code-block:: yaml
+
+    output:
+      - method: metrics
+        columns:
+          - cllr
+          - cllr_min
+      - method: pav
+
+The ``by_category`` method runs the configured output methods once for every value of a category field. Its output is
+kept separate from the top-level output: the category subsets write to a subdirectory named after the category field,
+and each run gets a subdirectory for every category value in which per-run output is written.
+
+.. code-block:: yaml
+
+    output:
+      - method: metrics
+        columns:
+          - cllr
+      - method: by_category
+        category_field: Type1
+        output:
+          - method: metrics
+            columns:
+              - cllr
+          - method: pav
+
+For an experiment with two runs and two categories, this writes the metrics of all runs to ``metrics.csv``, and the
+category metrics of all runs and categories to ``Type1/metrics.csv``. The PAV plots are written per run and per
+category:
+
+.. code-block:: text
+
+    <experiment>/
+      metrics.csv
+      Type1/
+        metrics.csv
+      <run1>/
+        Type1=XXX/
+          PAV.png
+        Type1=YYY/
+          PAV.png
+      <run2>/
+        Type1=XXX/
+          PAV.png
+        Type1=YYY/
+          PAV.png
 
 
 Hyperparameters and data parameters

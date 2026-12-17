@@ -4,7 +4,7 @@ import numpy as np
 
 from lir.config import ConfigValue
 from lir.config.transform import parse_module
-from lir.data.models import FeatureData
+from lir.data.models import FeatureData, InstanceData
 from lir.transform.csv_writer import CsvWriter
 from lir.transform.pairing import SourcePairing
 
@@ -86,6 +86,19 @@ def test_csv_writer_excluded_features_are_not_written(tmp_path: Path):
     CsvWriter(output_file, include_batch_number=False, exclude_fields=['features']).apply(instances)
 
     assert output_file.read_text().splitlines() == ['hypothesis', '0', '1', '0']
+
+
+def test_csv_writer_non_feature_data_written_as_is(tmp_path: Path):
+    class BareData(InstanceData):
+        def __len__(self) -> int:
+            return self.hypothesis.shape[0] if self.hypothesis is not None else 0
+
+    output_file = tmp_path / 'data.csv'
+    instances = BareData(hypothesis=np.array([0, 1, 0]), meta=np.arange(6, dtype=float).reshape(3, 2))  # type: ignore
+
+    CsvWriter(output_file, include_batch_number=False).apply(instances)
+
+    assert output_file.read_text().splitlines() == ['hypothesis,meta.0,meta.1', '0,0.0,1.0', '1,2.0,3.0', '0,4.0,5.0']
 
 
 def test_csv_writer_parsing(tmp_path: Path):

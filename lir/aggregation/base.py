@@ -43,6 +43,10 @@ class AggregationData(NamedTuple):  # numpydoc ignore=PR02
         The directory where the results should be stored for this run.
     get_full_fit_lrsystem : Callable[[], LRSystem] | None
         Optional callable that lazily provides a model fitted on full data (ignoring splits).
+    category_prefix : str | None
+        Optional prefix describing the category fields this data was split on by
+        :class:`~lir.aggregation.SubsetAggregation`, e.g. ``'Type1'``. Multiple nested category fields are joined by
+        underscores.
     """
 
     llrdata: LLRData | None
@@ -52,6 +56,7 @@ class AggregationData(NamedTuple):  # numpydoc ignore=PR02
     experiment_output_dir: Path
     run_output_dir: Path
     get_full_fit_lrsystem: Callable[[], LRSystem] | None = None
+    category_prefix: str | None = None
 
     def resolve_path_for_experiment(self, filename: Path | PathLike | str) -> Path:
         """

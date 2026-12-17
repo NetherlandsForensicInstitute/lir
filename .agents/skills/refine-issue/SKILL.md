@@ -26,8 +26,9 @@ comment instead, so a maintainer can review them. Do not assign or otherwise add
 4. Otherwise, draft a refined version of the issue as described below.
 5. Post the draft as a single comment on the issue, prefixed with: "This comment is AI-generated."
 
-If the issue already contains earlier refinement comments, incorporate any information added since, and post the
-updated proposal as a new comment.
+If the issue already contains earlier refinement comments, incorporate any information added since and post the
+updated proposal as a new comment. If no new information has been added since the last refinement, do not post a
+duplicate comment.
 
 ## Draft
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from lir import metrics, registry
-from lir.aggregation import Aggregation, AggregationData, AggregationLevel, SubsetAggregation, WriteMetricsToCsv
+from lir.aggregation import Aggregation, AggregationData, SubsetAggregation, WriteMetricsToCsv
 from lir.data.models import LLRData
 from lir.lrsystems.binary_lrsystem import BinaryLRSystem
 from lir.transform import Identity
@@ -53,7 +53,7 @@ def _make_data(experiment_output_dir: Path) -> AggregationData:
     )
 
 
-def test_subset_aggregation_experiment_level_output_dirs(tmp_path: Path):
+def test_subset_aggregation_output_dirs(tmp_path: Path):
     class MyAggregation(Aggregation):
         def __init__(self) -> None:
             self.received_dirs: list[tuple[str, Path, Path]] = []
@@ -65,32 +65,11 @@ def test_subset_aggregation_experiment_level_output_dirs(tmp_path: Path):
     aggregation = MyAggregation()
     SubsetAggregation(aggregation_method=aggregation, category_field='Type1').report(data)
 
-    # by default, the category subsets are aggregated at the experiment level: the experiment output directory is a
-    # subdirectory of the experiment output directory, and the run output directory is unique per category
+    # the experiment output directory is a subdirectory named after the category field, and the run output directory
+    # is unique per category
     assert aggregation.received_dirs == [
         ('XXX', tmp_path / 'Type1', tmp_path / 'testrun' / 'Type1=XXX'),
         ('YYY', tmp_path / 'Type1', tmp_path / 'testrun' / 'Type1=YYY'),
-    ]
-
-
-def test_subset_aggregation_run_level_output_dirs(tmp_path: Path):
-    class MyAggregation(Aggregation):
-        def __init__(self) -> None:
-            self.received_dirs: list[tuple[str, Path, Path]] = []
-
-        def report(self, data: AggregationData) -> None:
-            self.received_dirs.append((data.parameters['Type1'], data.experiment_output_dir, data.run_output_dir))
-
-    data = _make_data(tmp_path)
-    aggregation = MyAggregation()
-    SubsetAggregation(
-        aggregation_method=aggregation, category_field='Type1', aggregation_level=AggregationLevel.RUN
-    ).report(data)
-
-    # at the run level, the category subsets are aggregated within the run output directory
-    assert aggregation.received_dirs == [
-        ('XXX', tmp_path / 'testrun' / 'Type1', tmp_path / 'testrun' / 'Type1=XXX'),
-        ('YYY', tmp_path / 'testrun' / 'Type1', tmp_path / 'testrun' / 'Type1=YYY'),
     ]
 
 
@@ -122,24 +101,3 @@ def test_subset_aggregation_metrics_csv_writes_category_file(tmp_path: Path):
 
     assert not (tmp_path / 'testrun' / 'Type1=XXX' / 'metrics.csv').exists()
     assert not (tmp_path / 'testrun' / 'Type1=YYY' / 'metrics.csv').exists()
-
-
-def test_subset_aggregation_metrics_csv_run_level_writes_category_file(tmp_path: Path):
-    data = _make_data(tmp_path)
-
-    subset_metrics = WriteMetricsToCsv('metrics.csv', {'cllr': metrics.cllr})
-    subset_aggregation = SubsetAggregation(
-        aggregation_method=subset_metrics, category_field='Type1', aggregation_level=AggregationLevel.RUN
-    )
-
-    try:
-        subset_aggregation.report(data)
-    finally:
-        subset_aggregation.close()
-
-    # at the run level, the category metrics are written to a subdirectory of the run output directory
-    assert not (tmp_path / 'Type1' / 'metrics.csv').exists()
-    with open(tmp_path / 'testrun' / 'Type1' / 'metrics.csv') as f:
-        category_rows = list(csv.DictReader(f))
-    assert [row['Type1'] for row in category_rows] == ['XXX', 'YYY']
-    assert all('cllr' in row for row in category_rows)

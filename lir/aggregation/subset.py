@@ -1,6 +1,4 @@
 import logging
-from enum import Enum
-from functools import partial
 from pathlib import Path
 
 from lir.aggregation import Aggregation, AggregationData
@@ -8,27 +6,10 @@ from lir.config import ConfigValue, config_parser
 from lir.config.aggregation import parse_aggregations
 from lir.config.base import ConfigAttribute
 from lir.data.models import get_instances_by_category
-from lir.util import check_is_enum_option, check_not_none
+from lir.util import check_not_none
 
 
 LOG = logging.getLogger(__name__)
-
-
-class AggregationLevel(Enum):
-    """
-    The level at which a :class:`~lir.aggregation.SubsetAggregation` writes the output of its category subsets.
-
-    This determines the output directories that the wrapped aggregation method receives, and therefore where its
-    output is written. The wrapped method does not need to be aware of categorization at all.
-
-    EXPERIMENT
-        Output is written to a subdirectory, named after the category field, of the experiment output directory.
-    RUN
-        Output is written to a subdirectory, named after the category field, of the run output directory.
-    """
-
-    EXPERIMENT = 'experiment'
-    RUN = 'run'
 
 
 class SubsetAggregation(Aggregation):
@@ -46,8 +27,7 @@ class SubsetAggregation(Aggregation):
     - `parameters` is modified to include the category field/value pair.
     - `run_name` is modified to include the category key/value pair, to make it unique within an experiment, even across
       categories.
-    - `experiment_output_dir` is modified to a subdirectory named after the category field, either within the
-      experiment output directory or within the run output directory, depending on `aggregation_level`.
+    - `experiment_output_dir` is modified to a subdirectory named after the category field.
     - `run_output_dir` is modified to be unique within an experiment, even across categories.
 
     Because only the output directories are adjusted, any aggregation method, including user-defined ones, can be used
@@ -63,7 +43,6 @@ class SubsetAggregation(Aggregation):
           output:
             by_category:
               category_field: my_category
-              aggregation_level: experiment
               output:
                 - metrics_csv
 
@@ -73,20 +52,11 @@ class SubsetAggregation(Aggregation):
         A list of methods to aggregate results by category.
     category_field : str
         The name of the category field.
-    aggregation_level : AggregationLevel, optional
-        The level at which the category subsets are aggregated, determining where their output is written. Defaults to
-        :attr:`AggregationLevel.EXPERIMENT`.
     """
 
-    def __init__(
-        self,
-        aggregation_method: Aggregation,
-        category_field: str,
-        aggregation_level: AggregationLevel = AggregationLevel.EXPERIMENT,
-    ):
+    def __init__(self, aggregation_method: Aggregation, category_field: str):
         self.aggregation_method = aggregation_method
         self.category_field = category_field
-        self.aggregation_level = aggregation_level
 
     def report(self, data: AggregationData) -> None:
         """
@@ -99,11 +69,8 @@ class SubsetAggregation(Aggregation):
         data : AggregationData
             The aggregated data to be reported.
         """
-        # the category subsets share a subdirectory, named after the category field, of either the experiment or the
-        # run output directory, depending on the aggregation level
-        base_experiment_dir = (
-            data.experiment_output_dir if self.aggregation_level == AggregationLevel.EXPERIMENT else data.run_output_dir
-        )
+        # the category subsets share a subdirectory, named after the category field, of the experiment output directory
+        category_output_dir = data.experiment_output_dir / self.category_field
         run_name_prefix = f'{data.run_name}_' if data.run_name else ''
         for category, subset in get_instances_by_category(check_not_none(data.llrdata), self.category_field):
             category_str = '_'.join(str(v) for v in category.reshape(-1))
@@ -113,7 +80,7 @@ class SubsetAggregation(Aggregation):
                 llrdata=subset,
                 parameters=data.parameters | {self.category_field: category_str},
                 run_name=run_name,
-                experiment_output_dir=base_experiment_dir / self.category_field,
+                experiment_output_dir=category_output_dir,
                 run_output_dir=data.run_output_dir / f'{self.category_field}={category_str}',
             )
 
@@ -127,12 +94,6 @@ class SubsetAggregation(Aggregation):
 @config_parser(
     attributes=[
         ConfigAttribute('category_field', str, required=True),
-        ConfigAttribute(
-            'aggregation_level',
-            str,
-            default=AggregationLevel.EXPERIMENT.value,
-            description='The level at which the category subsets are aggregated: `experiment` or `run`.',
-        ),
         ConfigAttribute('output', list[Aggregation], required=True),
     ]
 )
@@ -156,13 +117,6 @@ def subset_aggregation(config: ConfigValue, output_dir: Path) -> SubsetAggregati
     """
     with config:
         category_field = config.pop_field('category_field', validate_type=str)
-        aggregation_level = AggregationLevel(
-            config.pop_field(
-                'aggregation_level',
-                default=AggregationLevel.EXPERIMENT.value,
-                validate=partial(check_is_enum_option, AggregationLevel),
-            )
-        )
         aggregation = parse_aggregations(config.pop('output'), output_dir)
 
-        return SubsetAggregation(aggregation, category_field, aggregation_level)
+        return SubsetAggregation(aggregation, category_field)

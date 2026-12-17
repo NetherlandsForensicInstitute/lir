@@ -3,7 +3,7 @@ from lir.aggregation.llr_csv import LLRToCsv
 from lir.aggregation.metrics_bars import MetricsBarPlot
 from lir.aggregation.metrics_csv import WriteMetricsToCsv
 from lir.aggregation.plot_each import PlotEach
-from lir.aggregation.subset import AggregationLevel, SubsetAggregation
+from lir.aggregation.subset import SubsetAggregation
 
 
 __all__ = [
@@ -16,5 +16,4 @@ __all__ = [
     'WriteMetricsToCsv',
     'PlotEach',
     'SubsetAggregation',
-    'AggregationLevel',
 ]

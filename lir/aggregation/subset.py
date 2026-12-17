@@ -71,6 +71,7 @@ class SubsetAggregation(Aggregation):
         """
         # the category subsets share a subdirectory, named after the category field, of the experiment output directory
         category_output_dir = data.experiment_output_dir / self.category_field
+        category_output_dir.mkdir(parents=True, exist_ok=True)
         run_name_prefix = f'{data.run_name}_' if data.run_name else ''
         for category, subset in get_instances_by_category(check_not_none(data.llrdata), self.category_field):
             category_str = '_'.join(str(v) for v in category.reshape(-1))

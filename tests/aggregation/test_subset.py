@@ -73,6 +73,26 @@ def test_subset_aggregation_output_dirs(tmp_path: Path):
     ]
 
 
+def test_subset_aggregation_creates_category_output_dir(tmp_path: Path):
+    class MyAggregation(Aggregation):
+        def report(self, data: AggregationData) -> None:
+            category = data.parameters['Type1']
+            (data.experiment_output_dir / f'{category}.txt').write_text(str(category))
+
+    data = _make_data(tmp_path)
+    aggregation = MyAggregation()
+    subset_aggregation = SubsetAggregation(aggregation_method=aggregation, category_field='Type1')
+
+    try:
+        subset_aggregation.report(data)
+    finally:
+        subset_aggregation.close()
+
+    # a custom aggregation can write directly to the category output directory, which is created for it
+    assert (tmp_path / 'Type1' / 'XXX.txt').read_text() == 'XXX'
+    assert (tmp_path / 'Type1' / 'YYY.txt').read_text() == 'YYY'
+
+
 def test_subset_aggregation_metrics_csv_writes_category_file(tmp_path: Path):
     data = _make_data(tmp_path)
 

@@ -42,8 +42,7 @@ Structure the refined issue as follows:
 Where relevant, also propose:
 
 - a more specific issue title,
-- the issue type (`fix`, `feat`, `refactor`, `docs`, ...),
-- labels,
+- labels from the repository's label set (for example `bug`, `enhancement`, `documentation`, or `refactor`),
 - related issues or pull requests to link.
 
 Keep the original issue text accessible by quoting or referencing it, and do not lose information that is not

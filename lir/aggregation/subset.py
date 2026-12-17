@@ -41,10 +41,10 @@ class SubsetAggregation(Aggregation):
         experiment:
           [...]
           output:
-            by_category:
+            - method: by_category
               category_field: my_category
               output:
-                - metrics_csv
+                - method: metrics
 
     Parameters
     ----------

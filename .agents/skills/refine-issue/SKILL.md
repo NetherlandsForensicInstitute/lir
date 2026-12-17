@@ -19,8 +19,10 @@ comment instead, so a maintainer can review them. Do not assign or otherwise add
 1. Read the issue, including its comments and any linked issues and pull requests.
 2. Investigate the relevant parts of the repository to understand the problem: code, documentation, tests, and the
    conventions in `AGENTS.md`.
-3. Assess the issue. If it is already specific enough for an agent to resolve directly, post a short comment saying
-   so and listing what makes it sufficient, then stop.
+3. Assess the issue. If it is not actionable (for example a question, a duplicate, or an issue that is already
+   closed), post a short comment explaining why no refinement is needed, then stop. If it is already specific
+   enough for an agent to resolve directly, post a short comment saying so and listing what makes it sufficient,
+   then stop.
 4. Otherwise, draft a refined version of the issue as described below.
 5. Post the draft as a single comment on the issue, prefixed with: "This comment is AI-generated."
 

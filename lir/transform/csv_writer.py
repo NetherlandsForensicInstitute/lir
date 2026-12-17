@@ -105,12 +105,12 @@ class CsvWriter(Transformer):
 
         Parameters
         ----------
-        instances : InstanceData
+        instances : InstanceDataType
             Input instances to be processed by this method.
 
         Returns
         -------
-        InstanceData
+        InstanceDataType
             The input instances, unmodified.
         """
         # initialize the csv builder

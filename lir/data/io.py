@@ -139,7 +139,8 @@ class DataFileBuilderCsv:
         Parameters
         ----------
         features : np.ndarray
-            Feature data to be written, with one row per instance.
+            Feature data to be written, with one row per instance. Must have at least two dimensions, because the
+            first dimension corresponds to the rows.
         header_prefix : str
             Prefix used for generated header names, typically the name of the pipeline step.
         feature_names : list[str] | None

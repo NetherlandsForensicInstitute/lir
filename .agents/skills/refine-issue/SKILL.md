@@ -8,7 +8,8 @@ description: Refine a GitHub issue by analyzing the codebase and proposing an im
 
 Agent-resolvable issues are often terse, which limits the performance of any agent that works on them. This skill
 refines an issue *before* it is resolved: it produces a proposal for an improved issue description that a maintainer
-can review and apply.
+can review and apply. Use it only when explicitly requested, as a preparation step before the coding-agent workflows
+described in `CONTRIBUTING.md`.
 
 Do not implement the issue. Do not modify the issue itself (title, body, labels, or state); propose changes in a
 comment instead, so a maintainer can review them. Do not assign or otherwise address other users.

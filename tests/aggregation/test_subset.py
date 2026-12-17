@@ -38,18 +38,18 @@ def test_subset_aggregation_registry():
     assert registry.get('output.by_category')
 
 
-def _make_data(experiment_output_dir: Path) -> AggregationData:
+def _make_data(experiment_output_dir: Path, run_name: str = 'testrun') -> AggregationData:
     llrs = LLRData(
         features=np.array([[0.0], [1.0], [0.5], [2.0]]),
         hypothesis=np.array([1, 0, 1, 0]),
     ).replace(Type1=np.array(['XXX', 'XXX', 'YYY', 'YYY']))
     return AggregationData(
-        run_name='testrun',
+        run_name=run_name,
         llrdata=llrs,
         lrsystem=BinaryLRSystem(pipeline=Identity()),
-        parameters={},
+        parameters={'run_name': run_name},
         experiment_output_dir=experiment_output_dir,
-        run_output_dir=experiment_output_dir / 'testrun',
+        run_output_dir=experiment_output_dir / run_name,
     )
 
 
@@ -91,7 +91,7 @@ def test_subset_aggregation_metrics_csv_writes_category_file(tmp_path: Path):
     with open(tmp_path / 'metrics.csv') as f:
         top_level_rows = list(csv.DictReader(f))
     assert len(top_level_rows) == 1
-    assert set(top_level_rows[0]) == {'cllr'}
+    assert set(top_level_rows[0]) == {'run_name', 'cllr'}
 
     # the category metrics are written to a subdirectory named after the category field
     with open(tmp_path / 'Type1' / 'metrics.csv') as f:
@@ -101,3 +101,24 @@ def test_subset_aggregation_metrics_csv_writes_category_file(tmp_path: Path):
 
     assert not (tmp_path / 'testrun' / 'Type1=XXX' / 'metrics.csv').exists()
     assert not (tmp_path / 'testrun' / 'Type1=YYY' / 'metrics.csv').exists()
+
+
+def test_subset_aggregation_metrics_csv_combines_runs(tmp_path: Path):
+    subset_metrics = WriteMetricsToCsv('metrics.csv', {'cllr': metrics.cllr})
+    subset_aggregation = SubsetAggregation(aggregation_method=subset_metrics, category_field='Type1')
+
+    try:
+        for run_name in ('run1', 'run2'):
+            subset_aggregation.report(_make_data(tmp_path, run_name))
+    finally:
+        subset_aggregation.close()
+
+    # the category metrics of all runs are combined in a single file, as expected at the experiment level
+    with open(tmp_path / 'Type1' / 'metrics.csv') as f:
+        category_rows = list(csv.DictReader(f))
+    assert [(row['run_name'], row['Type1']) for row in category_rows] == [
+        ('run1', 'XXX'),
+        ('run1', 'YYY'),
+        ('run2', 'XXX'),
+        ('run2', 'YYY'),
+    ]

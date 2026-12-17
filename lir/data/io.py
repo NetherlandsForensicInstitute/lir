@@ -133,8 +133,8 @@ class DataFileBuilderCsv:
 
         If feature names are available, the column headers are ``prefix.name``, e.g. ``features.K39``. For
         higher-dimensional features (e.g. paired data), the features are also numbered by their other dimensions, e.g.
-        ``prefix.0.name``, where ``0`` is the index within the pair. Otherwise, all columns are numbered as
-        ``prefix.index``.
+        ``prefix.0.name``, where ``0`` is the index within the pair. Otherwise, columns are numbered as
+        ``prefix.index``, e.g. ``features.0``; a single column is named ``prefix`` without an index.
 
         Parameters
         ----------

@@ -70,6 +70,7 @@ modules:
   svm: lir.algorithms.svm.CalibratedSVC
 
   # calibrators
+  bi_gaussian_calibrator: lir.algorithms.bi_gaussianized_calibration.BiGaussianizedCalibrator
   kde: lir.algorithms.kde.KDECalibrator
   isotonic_calibrator: lir.algorithms.isotonic_regression.IsotonicCalibrator
   logistic_calibrator: lir.algorithms.logistic_regression.LogitCalibrator

@@ -125,6 +125,33 @@ class DataFileBuilderCsv:
 
         self._all_data.append(data)
 
+    def add_feature_columns(
+        self, features: np.ndarray, header_prefix: str, feature_names: list[str] | None = None
+    ) -> None:
+        """
+        Append feature data and corresponding headers to `self._all_data` and `self._all_headers`.
+
+        If feature names are available, the column headers are ``prefix.name``, e.g. ``features.K39``. For
+        higher-dimensional features (e.g. paired data), the features are also numbered by their other dimensions, e.g.
+        ``prefix.0.name``, where ``0`` is the index within the pair. Otherwise, columns are numbered as
+        ``prefix.index``, e.g. ``features.0``; a single column is named ``prefix`` without an index.
+
+        Parameters
+        ----------
+        features : np.ndarray
+            Feature data to be written, with one row per instance. Must have at least two dimensions, because the
+            first dimension corresponds to the rows.
+        header_prefix : str
+            Prefix used for generated header names, typically the name of the pipeline step.
+        feature_names : list[str] | None
+            Optional names of the features, one per value along the last dimension of `features`.
+        """
+        if feature_names is None:
+            self.add_column(features, header_prefix)
+        else:
+            last_dim = features.ndim - 1
+            self.add_column(features, header_prefix, {last_dim: [f'.{name}' for name in feature_names]})
+
     def write(self) -> None:
         """Write data to CSV file."""
         LOG.info(f'writing CSV file: {self.path}')

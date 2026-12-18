@@ -364,3 +364,82 @@ explicitly specify the parameter type. The following is equivalent to the above.
 In most cases, the ``type`` property can be omitted, but it may be necessary when using custom parameter types.
 
 .. _other types of parameters: reference.html#lrsystem_parameters
+
+Selecting combinations of options
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The ``grid`` strategy runs the LR system for each combination of LR system parameter options and data parameter options.
+Some combinations may be invalid or uninteresting, for example when a certain combination of parameters is not
+supported. The fields ``lrsystem_parameter_rules`` and ``data_parameter_rules`` can be used to include or exclude
+specific combinations of options.
+
+A rule consists of an ``options`` list and an ``action``. A rule applies to the parameters of its own field: a rule in
+``lrsystem_parameter_rules`` has one entry per parameter in ``lrsystem_parameters``, and a rule in
+``data_parameter_rules`` has one entry per parameter in ``data_parameters``, in the order the parameters are defined
+there. An entry is either the name of an option, or the wildcard ``*`` that matches any option. A rule cannot combine
+options of an LR system parameter with options of a data parameter.
+
+Option names are strings, but numbers and booleans are accepted as well. An option whose name is exactly equal to the
+rule option is selected first; if multiple options share that name, the rule is rejected as ambiguous. Otherwise,
+numbers are compared numerically with the option names, which allows the generated name of a floating-point option to
+have more digits (``0.3`` matches the option named ``0.30000000000000004``, for example). An unquoted ``true`` or
+``false`` refers to the option named ``True`` or ``False``, while a quoted ``'true'`` or ``'false'`` is the name of a
+string option. An option whose name is numerically equal to a numeric rule option is preferred over an option that
+only matches within the floating-point tolerance; if a numeric rule option matches multiple option names exactly, or
+multiple options within the tolerance when no exact match exists, it is rejected as ambiguous. Values without a
+fractional part are compared exactly, so the tolerance only applies when at least one of the values has a fractional
+part. A rule entry always refers to an option name, not to the option's value. Complex options (mappings or lists) are
+referred to by their ``option_name`` if one is declared, or otherwise by a generated name of the form ``option0``,
+``option1``, and so on. The ``action`` is a boolean that determines whether the matching combinations are included
+(``true``) or excluded (``false``) in the grid.
+
+Rules are evaluated in order, and the last rule that matches a combination determines its action. Combinations that
+no rule matches are included by default. A rule set that excludes every combination is rejected as a configuration
+error, because the experiment would then have no runs. The same applies when a parameter defines an empty ``options``
+list. The wildcard must be quoted (``'*'``), because YAML interprets an unquoted ``*`` as an alias.
+
+The examples below show only the fields that are relevant to the rules; the ``data``, ``output`` and other unrelated
+fields of the experiment are omitted.
+
+.. code-block:: yaml
+
+    experiments:
+      - name: model_selection
+        strategy: grid
+        lrsystem: ${lrsystem}
+        lrsystem_parameters:
+          - path: comparing.steps.score
+            options:
+              - manhattan_distance
+              - euclidean_distance
+          - path: comparing.steps.to_llr
+            options:
+              - logistic_calibrator
+              - isotonic_calibrator
+        lrsystem_parameter_rules:
+          - options: [euclidean_distance, isotonic_calibrator]
+            action: false
+
+Here, ``${lrsystem}`` refers to a top-level ``lrsystem`` section, as in the files under ``examples/``. The LR system
+itself is the one from the model selection example above; that example defines it inside the experiment, so it must be
+defined at the top level to be referenced here. This setup runs the LR system for all combinations of distance measure
+and calibration method, except for the combination of ``euclidean_distance`` with ``isotonic_calibrator``.
+
+To include only specific combinations, first exclude all combinations, and then include the desired ones. For
+example, the following data parameter fields keep only a data size of ``100``:
+
+.. code-block:: yaml
+
+    data_parameters:
+      - path: provider.head
+        options:
+          - 100
+          - 600
+    data_parameter_rules:
+      - options: ['*']
+        action: false
+      - options: [100]
+        action: true
+
+A rule has exactly one entry per parameter, so excluding all combinations of the two LR system parameters of the first
+example in this section requires a wildcard for each of them: ``options: ['*', '*']``.

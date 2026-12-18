@@ -19,6 +19,7 @@ from lir.config.base import (
 from lir.config.substitution import Hyperparameter
 from lir.datasets.synthesized_normal_binary import SynthesizedNormalData
 from lir.experiments.execution import DataConfig, LRSystemConfig
+from lir.experiments.predefined_experiment import ParameterRule
 from lir.metrics import MetricType
 from lir.transform.pairing import PairingMethod
 from lir.transform.pipeline import Pipeline
@@ -79,6 +80,7 @@ DEFINITIONS: dict[type | types.UnionType | tuple[type, type], dict[str, Any]] = 
         'description': 'List of hyperparameters to vary (for grid and optuna strategies).',
         'items': {'$ref': '#/definitions/hyperparameter'},
     },
+    ParameterRule: {'$ref': '#/definitions/parameterRule'},
     MetricType: {
         '$ref': '#/definitions/metric',
         'description': 'An output metric.',
@@ -560,6 +562,25 @@ class SchemaGenerator:
                 ),
                 'hyperparameter': {
                     'oneOf': hyperparameter_schema_options,
+                },
+                'parameterRule': {
+                    'type': 'object',
+                    'description': 'A rule to include or exclude a combination of parameter options in a grid '
+                    + 'experiment.',
+                    'required': ['options', 'action'],
+                    'properties': {
+                        'options': {
+                            'type': 'array',
+                            'description': 'Option names or wildcards (*), one per parameter of the corresponding '
+                            + 'parameter section, in the order the parameters are defined there.',
+                            'items': {'type': ['string', 'number', 'boolean']},
+                        },
+                        'action': {
+                            'type': 'boolean',
+                            'description': 'Whether matching combinations are included (true) or excluded (false).',
+                        },
+                    },
+                    'additionalProperties': False,
                 },
                 'aggregation': self._generate_alternatives_schema(
                     'output',

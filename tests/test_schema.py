@@ -70,6 +70,26 @@ def test_metric_schema_declares_name() -> None:
     assert 'name' in object_options[0]['properties']
 
 
+def test_parameter_rule_schema_declares_fields() -> None:
+    """The parameter rule schema declares the `options` and `action` fields."""
+    rule_schema = generate_schema()['definitions']['parameterRule']
+    assert rule_schema['required'] == ['options', 'action']
+    assert set(rule_schema['properties']) == {'options', 'action'}
+    assert rule_schema['properties']['action']['type'] == 'boolean'
+
+
+def test_parameter_rules_are_used_by_grid_experiment_schema() -> None:
+    """The grid experiment schema refers to the parameter rule definition for both rule fields."""
+    schema = generate_schema()
+    grid = next(
+        branch['then']
+        for branch in schema['definitions']['experiment']['allOf']
+        if branch['if']['properties']['strategy']['const'] == 'grid'
+    )
+    for field in ('data_parameter_rules', 'lrsystem_parameter_rules'):
+        assert grid['properties'][field]['anyOf'][0]['items'] == {'$ref': '#/definitions/parameterRule'}
+
+
 def test_data_section_without_setup_is_valid() -> None:
     """A missing `setup` key is accepted by the schema, matching the parser default."""
     instance = {

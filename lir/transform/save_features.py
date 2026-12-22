@@ -11,6 +11,7 @@ class SaveFeatureTransformer(Transformer):
 
     The idea of this transformer is to capture the features of the instances at a specific point in the pipeline, and
     save them in a new field in the instance data. This can be useful for later analysis, plotting, or debugging.
+    When the instances have `feature_names`, these are saved in a companion field named `{save_as}_feature_names`.
 
     Parameters
     ----------
@@ -40,6 +41,8 @@ class SaveFeatureTransformer(Transformer):
     def apply(self, instances: InstanceData) -> InstanceData:
         """Save the features of the instances in a new field, and return the instances.
 
+        The feature names, if available, are saved alongside the features in ``{save_as}_feature_names``.
+
         Parameters
         ----------
         instances : InstanceData
@@ -51,4 +54,5 @@ class SaveFeatureTransformer(Transformer):
             The instances with the saved features.
         """
         instances = check_type(FeatureData, instances)
-        return instances.replace(**{self.save_as: instances.features})
+        feature_names = list(instances.feature_names) if instances.feature_names is not None else None
+        return instances.replace(**{self.save_as: instances.features, f'{self.save_as}_feature_names': feature_names})

@@ -26,6 +26,7 @@ model_selection/clf=svm_and_kde/preprocessing.csv
 model_selection/metrics.csv
 validation/ECE.png
 validation/PAV.png
+validation/Score_Distribution.png
 validation/comparing.csv
 validation/data.yaml
 validation/lrsystem.yaml

@@ -2,13 +2,14 @@ import logging
 from collections.abc import Iterator
 from contextlib import _GeneratorContextManager, contextmanager
 from functools import partial
-from math import ceil, floor
+from math import ceil, floor, sqrt
 from os import PathLike
 from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 
 from lir import util
 from lir.algorithms.bayeserror import plot_nbe as nbe
@@ -484,6 +485,9 @@ def score_distribution(
     """
     Plot the distributions of scores calculated by the (fitted) LR system.
 
+    If there are multiple score features, each feature is plotted in its own subplot. Feature names saved alongside
+    the scores are used as x-axis labels; otherwise generic feature labels are used.
+
     If `weighted` is `True`, the y-axis represents the probability density within the class. Otherwise, the y-axis
     shows the number of instances.
 
@@ -499,8 +503,50 @@ def score_distribution(
         If y-axis should be the probability density within each class,
         instead of counts (default: `True`).
     """
-    scores = _require_score(llrdata)
-    histogram(ax, scores, llrdata.require_labels, bins=bins, weighted=weighted, x_label='score')
+    scores = np.asarray(_require_score(llrdata))
+    if scores.ndim == 1:
+        scores = scores.reshape(-1, 1)
+    if scores.ndim != 2 or scores.shape[1] == 0:
+        raise ValueError(f'scores must be a non-empty 1- or 2-dimensional array; found shape: {scores.shape}')
+
+    labels = llrdata.require_labels
+    n_features = scores.shape[1]
+
+    feature_names = (llrdata.model_extra or {}).get('score_feature_names')
+    if feature_names is None:
+        feature_names = ['score'] if n_features == 1 else [f'feature {i + 1}' for i in range(n_features)]
+    elif len(feature_names) != n_features:
+        raise ValueError(
+            f'Number of saved score feature names ({len(feature_names)}) does not match '
+            f'the number of score features ({n_features}).'
+        )
+    feature_labels = [str(name) for name in feature_names]
+
+    if n_features == 1:
+        histogram(ax, scores[:, 0], labels, bins=bins, weighted=weighted, x_label=feature_labels[0])
+        return
+
+    ncols = ceil(sqrt(n_features))
+    nrows = ceil(n_features / ncols)
+    fig = ax.figure
+    subplotspec = ax.get_subplotspec()
+    if subplotspec is None:
+        raise ValueError('score_distribution requires an axes created as a subplot')
+    grid = subplotspec.subgridspec(nrows, ncols)
+    ax.set_subplotspec(grid[0, 0])
+    axes = [ax, *(fig.add_subplot(grid[i // ncols, i % ncols]) for i in range(1, n_features))]
+
+    for index, (axis, feature_scores, feature_label) in enumerate(zip(axes, scores.T, feature_labels, strict=True)):
+        histogram(axis, feature_scores, labels, bins=bins, weighted=weighted, x_label=feature_label)
+        if index > 0:
+            axis.set_ylabel('')
+
+    if isinstance(fig, Figure):
+        fig.set_size_inches(
+            max(fig.get_figwidth(), 3.2 * ncols),
+            max(fig.get_figheight(), 2.5 * nrows),
+        )
+        fig.tight_layout(pad=1.0, w_pad=1.5, h_pad=1.5)
 
 
 def score_to_llr(ax: Axes, llrdata: LLRData) -> None:

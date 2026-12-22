@@ -52,6 +52,8 @@ Examples of visualizations are:
 - A visualization of the Pool Adjacent Violators (:meth:`PAV <lir.plotting.pav>`) transformation, for assessment of consistency
 - Empirical Cross-Entropy (:meth:`ECE <lir.plotting.expected_calibration_error.plot_ece>`)
 - a :meth:`Tippett <lir.plotting.tippett>` plot
+- a :meth:`score distribution <lir.plotting.score_distribution>` plot, for inspecting the scores of each feature before
+  calibration (multiple score features are shown in separate subplots)
 
 The `PAV transformation`_ is particularly useful to inspect a system (or a set of LLRs, actually) for consistency. It
 optimizes a set of LLRs (for which the ground truth is known) for consistency without changing the order of the LLRs.

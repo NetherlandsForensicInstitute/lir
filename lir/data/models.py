@@ -865,7 +865,7 @@ class LLRData(FeatureData):
             )
 
         if self.has_intervals and (
-            np.all(self.features[:, 1] > self.features[:, 0]) or np.all(self.features[:, 2] < self.features[:, 0])
+            np.any(self.features[:, 1] > self.features[:, 0]) or np.any(self.features[:, 2] < self.features[:, 0])
         ):
             raise ValueError('LLRs should not exceed their own intervals')
 

@@ -13,15 +13,15 @@ class RoleAssignment(Enum):
     TEST = 'test'
 
 
-def is_valid_input(instances: InstanceData) -> bool:  # numpydoc ignore=PR01,RT01
+def is_valid_input(instances: InstanceData, field: str = 'role_assignments') -> bool:  # numpydoc ignore=PR01,RT01
     """Return True iff predefined strategies can be applied."""
-    return 'role_assignments' in instances.all_fields
+    return field in instances.all_fields
 
 
-def _check_input(instances: InstanceData) -> None:  # numpydoc ignore=PR01
+def _check_input(instances: InstanceData, field: str = 'role_assignments') -> None:  # numpydoc ignore=PR01
     """Raise an error unless predefined strategies can be applied."""
-    if not is_valid_input(instances):
-        raise ValueError('`role_assignments` field is missing')
+    if not is_valid_input(instances, field):
+        raise ValueError(f'`{field}` field is missing')
 
 
 class PredefinedTrainTestSplit(DataStrategy):
@@ -93,7 +93,7 @@ class PredefinedCrossValidation(DataStrategy):
         instances : DataType
             Input instances to be processed by this method.
         """
-        _check_input(instances)
+        _check_input(instances, 'fold_assignments')
 
         fold_assignments = instances.fold_assignments  # type: ignore
         unique_folds = np.unique(fold_assignments)

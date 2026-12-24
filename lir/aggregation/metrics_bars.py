@@ -2,8 +2,8 @@ import logging
 from collections import OrderedDict
 from collections.abc import Callable, Mapping
 from functools import partial
+from numbers import Real
 from pathlib import Path
-from types import NoneType
 from typing import Any
 
 import numpy as np
@@ -110,9 +110,11 @@ class MetricsBarPlot(Aggregation):
     def _safe_call(fn: Callable, message: str) -> float | None:
         try:
             value = fn()
-            if not isinstance(value, (float, NoneType)):
+            if value is None:
+                return None
+            if not isinstance(value, Real):
                 raise ValueError(f'not a number: {value}')
-            return value
+            return float(value)
         except Exception as e:
             LOG.warning(f'{message}: {e}')
             return None
@@ -150,7 +152,7 @@ class MetricsBarPlot(Aggregation):
 
         for metric_index in range(n_metrics):
             x_values = np.arange(n_runs) * run_width + metric_index
-            metric_values = np.array([run_values[metric_index] for run_values in self.calculated_values])
+            metric_values = np.array([run_values[metric_index] for run_values in self.calculated_values], dtype=float)
             ax.bar(x_values, metric_values, label=metric_names[metric_index], width=1.0, align='edge', alpha=0.5)
 
         ax.set_xticks(np.arange(n_runs) * run_width + n_metrics / 2, self.run_names, rotation=20, ha='right')

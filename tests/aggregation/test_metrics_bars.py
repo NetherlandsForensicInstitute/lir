@@ -1,10 +1,13 @@
 from pathlib import Path
 
 import confidence
+import numpy as np
 import pytest
 
+from lir.aggregation import AggregationData, MetricsBarPlot
 from lir.aggregation.metrics_bars import parse
 from lir.config import ConfigValue, YamlParseError
+from lir.data.models import LLRData
 
 
 @pytest.mark.parametrize(
@@ -71,3 +74,32 @@ def test_parse(s: str, err: type[BaseException] | None):
             parse(cfg, Path('/'))
     else:
         parse(cfg, Path('/'))
+
+
+def test_metrics_bar_plot_handles_int_and_none(tmp_path: Path):
+    llrdata = LLRData(
+        features=np.array([0.5, -0.5, 1.0, -1.0]).reshape(-1, 1),
+        hypothesis=np.array([1, 0, 1, 0]),
+    )
+    aggr = MetricsBarPlot(
+        path=Path('metrics.png'),
+        metrics={
+            'count': lambda _: 4,
+            'count_h1': lambda _: np.int64(2),
+            'missing': lambda _: None,
+        },
+    )
+    aggr.report(
+        AggregationData(
+            run_name='run',
+            llrdata=llrdata,
+            parameters={'model': 'a'},
+            lrsystem=None,
+            experiment_output_dir=tmp_path,
+            run_output_dir=tmp_path,
+        )
+    )
+    aggr.close()
+
+    assert aggr.calculated_values == [[4.0, 2.0, None]]
+    assert (tmp_path / 'metrics.png').is_file()

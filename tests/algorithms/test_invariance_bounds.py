@@ -54,6 +54,18 @@ class BoundingExample5(UnboundLRs):
         return llrs_h1, llrs_h2
 
 
+def test_calculate_invariance_bounds_does_not_convert_features_from_1d(caplog):
+    data = LLRData(
+        features=np.array([[1.0], [2.0], [-1.0], [-2.0]]),
+        hypothesis=np.array([1, 1, 0, 0]),
+    )
+
+    with caplog.at_level('DEBUG', logger='lir.data.models'):
+        invariance_bounds.calculate_invariance_bounds(data)
+
+    assert '1d features are silently converted to 2d' not in caplog.text
+
+
 class TestBounding(unittest.TestCase):
     def test_breath(self):
         llrs = AlcoholBreathAnalyser(ill_calibrated=True).get_instances()

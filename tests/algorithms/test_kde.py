@@ -17,6 +17,19 @@ def test_kde_dimensions():
     kde.fit_apply(LLRData(features=features, hypothesis=labels))
 
 
+def test_kde_apply_does_not_convert_features_from_1d(caplog):
+    rng = np.random.default_rng(42)
+    features = rng.normal(size=(10, 1))
+    labels = np.array([0, 0, 0, 0, 0, 1, 1, 1, 1, 1])
+    calibrator = KDECalibrator(bandwidth='silverman').fit(LLRData(features=features, hypothesis=labels))
+
+    with caplog.at_level('DEBUG', logger='lir.data.models'):
+        output = calibrator.apply(LLRData(features=features, hypothesis=labels))
+
+    assert output.features.shape == features.shape
+    assert '1d features are silently converted to 2d' not in caplog.text
+
+
 # the X-data for TestKDECalibrator,  TestGaussianCalibrator, TestLogitCalibrator comes from random draws of perfectly
 # calibrated LLR-distributions with mu_s = 6. For larger datasets it is confirmed that the calibration function
 # approaches the line Y = X. The data under H1 and H0 are the 1:10 elements.

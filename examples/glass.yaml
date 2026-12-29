@@ -67,6 +67,9 @@ score_based_lrsystem: &score_based_lrsystem
     method: logging_pipeline
     steps:
       scoring: element_wise_difference  # calculate the absolute difference between the two instances for each feature
+      save_scores:  # save the intermediate scores so they can be used in score plots
+        method: save_features
+        save_as: score
       clf: logistic_regression  # use scikit-learn `LogisticRegression` to estimate probabilities
       to_llr: probabilities_to_logodds  # convert probabilities to their log-odds values
       calibration:  # calibrate the log-odds to LLRs using KDE
@@ -241,4 +244,5 @@ experiments:
       #   - cllr_min 
       - pav
       - ece
+      - score_distribution
       - save_model

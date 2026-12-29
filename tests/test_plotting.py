@@ -115,6 +115,54 @@ class TestPlotting(unittest.TestCase):
             self.assertIn('lir.transform.save_features.SaveFeatureTransformer', message)
             self.assertIn('save_as: score', message)
 
+    def test_score_distribution_multiple_features(self):
+        """Multiple score features are plotted in separate subplots with generic labels when unnamed."""
+        scores = np.column_stack(
+            [
+                np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]),
+                np.array([1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]),
+                np.arange(10, dtype=float),
+            ]
+        )
+        llr_data = LLRData(features=np.zeros((10, 1)), hypothesis=np.array([0, 1] * 5), score=scores)
+
+        with plotting.axes() as canvas:
+            canvas.score_distribution(llr_data)
+            axes = canvas.ax.figure.axes
+
+        self.assertEqual(len(axes), 3)
+        self.assertEqual([axis.get_xlabel() for axis in axes], ['feature 1', 'feature 2', 'feature 3'])
+        self.assertEqual([axis.get_ylabel() for axis in axes], ['relative frequency', '', ''])
+
+    def test_score_distribution_uses_saved_feature_names(self):
+        """Saved score feature names are used as subplot x-axis labels."""
+        scores = np.column_stack([np.arange(10, dtype=float), np.arange(10, dtype=float)[::-1]])
+        llr_data = LLRData(
+            features=np.zeros((10, 1)),
+            hypothesis=np.array([0, 1] * 5),
+            score=scores,
+            score_feature_names=['first score', 'second score'],
+        )
+
+        with plotting.axes() as canvas:
+            canvas.score_distribution(llr_data)
+            axes = canvas.ax.figure.axes
+
+        self.assertEqual(len(axes), 2)
+        self.assertEqual([axis.get_xlabel() for axis in axes], ['first score', 'second score'])
+
+    def test_score_distribution_rejects_mismatched_feature_names(self):
+        """Mismatched saved score feature names raise an informative error."""
+        llr_data = LLRData(
+            features=np.zeros((10, 1)),
+            hypothesis=np.array([0, 1] * 5),
+            score=np.zeros((10, 2)),
+            score_feature_names=['only one name'],
+        )
+
+        with self.assertRaises(ValueError), plotting.axes() as ax:
+            plotting.score_distribution(ax, llr_data)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -23,6 +23,21 @@ def test_instance_pairing_seed():
     assert pairing0.pair(instances) == pairing1.pair(instances)
 
 
+def test_source_pairing_seed():
+    dimensions = [SynthesizedDimension(population_mean=0, population_std=5, sources_std=1)]
+    data = SynthesizedNormalMulticlassData(dimensions, num_source_ids=100, num_sources_per_source_id=2, seed=0)
+
+    pairing0 = SourcePairing(seed=1, ratio_limit=1)
+    pairing1 = SourcePairing(seed=1, ratio_limit=1)
+    pairing2 = SourcePairing(seed=2, ratio_limit=1)
+    instances = data.get_instances()
+
+    pairs0 = pairing0.pair(instances)
+    assert pairs0 == pairing0.pair(instances)
+    assert pairs0 == pairing1.pair(instances)
+    assert pairs0 != pairing2.pair(instances)
+
+
 @pytest.mark.parametrize('ratio_limit', [1, 7, 1.0, 7.0, 0.5])
 def test_source_pairing_ratio(ratio_limit: int | float):
     dimensions = [SynthesizedDimension(population_mean=0, population_std=5, sources_std=1)]

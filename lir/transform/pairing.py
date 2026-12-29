@@ -88,7 +88,22 @@ class SourcePairing(PairingMethod):
         self._ss_limit = same_source_limit
         self._ds_limit = different_source_limit
         self._ratio_limit = ratio_limit
-        self.rng = np.random.default_rng(seed=seed)
+        self._seed = seed
+        self.__rng: np.random.Generator | None = None
+
+    @property
+    def rng(self) -> np.random.Generator:
+        """
+        Obtain a random number generator using a provided seed.
+
+        Returns
+        -------
+        np.random.Generator
+            Random number generator initialized from the configured seed.
+        """
+        if not self.__rng:
+            self.__rng = np.random.default_rng(seed=self._seed)
+        return self.__rng
 
     def _get_random_subset(self, size: int, instances: FeatureData) -> FeatureData | None:
         if len(instances) < size:
@@ -200,6 +215,7 @@ class SourcePairing(PairingMethod):
         if instances.source_ids is None:
             raise ValueError('pairing requires source_ids')
 
+        self.__rng = None
         unique_source_ids = np.unique(instances.source_ids)
 
         source_pairing = np.array(np.meshgrid(unique_source_ids, unique_source_ids)).T.reshape(

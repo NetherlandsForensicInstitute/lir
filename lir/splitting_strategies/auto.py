@@ -174,7 +174,7 @@ class AutoCrossValidation(DataStrategy):
             An iterator over pairs of a training set and a test set.
         """
         strategy: DataStrategy
-        if predefined.is_valid_input(instances):
+        if predefined.is_valid_input(instances, 'fold_assignments'):
             strategy = predefined.PredefinedCrossValidation()
         elif sources.is_valid_input(instances):
             strategy = sources.SourcesCrossValidation(folds=self.folds, shuffle=self.shuffle, seed=self.seed)

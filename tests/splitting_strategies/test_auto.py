@@ -9,6 +9,7 @@ from lir.splitting_strategies import (
     AutoTrainTestSplit,
     CrossValidation,
     PairsTrainTestSplit,
+    PredefinedCrossValidation,
     PredefinedTrainTestSplit,
     SourcesCrossValidation,
     SourcesTrainTestSplit,
@@ -57,6 +58,11 @@ from lir.splitting_strategies import (
             FeatureData(features=np.arange(16).reshape(-1, 2), role_assignments=np.array(['train', 'test']).repeat(4)),
             AutoTrainTestSplit(),
             PredefinedTrainTestSplit(),
+        ),
+        (
+            FeatureData(features=np.arange(16).reshape(-1, 2), fold_assignments=np.array([0, 1]).repeat(4)),
+            AutoCrossValidation(folds=2),
+            PredefinedCrossValidation(),
         ),
     ],
 )

@@ -24,7 +24,7 @@ data:
 
 lrsystem:
   architecture: specific_source
-  modules:
+  pipeline:
     method: logging_pipeline
     steps:
       scaler: standard_scaler

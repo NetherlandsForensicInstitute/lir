@@ -21,7 +21,7 @@ data: &data
 
 lrsystem: &lrsystem
   architecture: specific_source
-  modules:
+  pipeline:
     steps:
       clf: logistic_regression
       to_llr: probabilities_to_logodds
@@ -32,7 +32,7 @@ experiments:
     lrsystem: *lrsystem
     data: *data
     lrsystem_parameters:
-      - path: modules.steps.clf
+      - path: pipeline.steps.clf
         options:
           - option_name: logit
             method: logistic_regression

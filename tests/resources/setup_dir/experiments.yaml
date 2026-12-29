@@ -3,7 +3,7 @@ experiments:
     strategy: single_run
     lrsystem:
       architecture: specific_source
-      modules:
+      pipeline:
         steps:
           clf: logistic_regression
           to_llr: probabilities_to_logodds
@@ -32,7 +32,7 @@ experiments:
     strategy: single_run
     lrsystem:
       architecture: specific_source
-      modules:
+      pipeline:
         steps:
           clf: logistic_regression
           to_llr: probabilities_to_logodds

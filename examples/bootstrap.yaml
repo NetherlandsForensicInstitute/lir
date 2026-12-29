@@ -22,7 +22,7 @@ data: &data
 
 lrsystem:
   architecture: specific_source
-  modules:
+  pipeline:
     method: bootstrap
     n_bootstraps: 400
     seed: 0
@@ -36,7 +36,7 @@ experiments:
   - name: model_selection
     strategy: grid
     lrsystem_parameters:
-      - path: modules.steps.bounding
+      - path: pipeline.steps.bounding
         options:
           - identity
           - iv_bounder

@@ -36,7 +36,7 @@ def test_weighted_metric_in_output_is_valid() -> None:
                 'strategy': 'single_run',
                 'lrsystem': {
                     'architecture': 'specific_source',
-                    'modules': {'steps': {'clf': 'logistic_regression', 'to_llr': 'probabilities_to_logodds'}},
+                    'pipeline': {'steps': {'clf': 'logistic_regression', 'to_llr': 'probabilities_to_logodds'}},
                 },
                 'data': {
                     'provider': {
@@ -80,7 +80,7 @@ def test_data_section_without_setup_is_valid() -> None:
                 'strategy': 'single_run',
                 'lrsystem': {
                     'architecture': 'specific_source',
-                    'modules': {'steps': {'clf': 'logistic_regression', 'to_llr': 'probabilities_to_logodds'}},
+                    'pipeline': {'steps': {'clf': 'logistic_regression', 'to_llr': 'probabilities_to_logodds'}},
                 },
                 'data': {
                     'provider': {

@@ -1,5 +1,6 @@
 import itertools
 import logging
+import warnings
 from pathlib import Path
 from typing import Self
 
@@ -7,6 +8,7 @@ from lir import Transformer
 from lir.config.base import (
     ConfigAttribute,
     ConfigValue,
+    YamlParseError,
     check_is_empty,
     config_parser,
     pop_field,
@@ -81,6 +83,7 @@ class ParsedLRSystem(LRSystem):
 
 @config_parser(
     attributes=[
+        ConfigAttribute(name='pipeline', type=Transformer, required=False),
         ConfigAttribute(name='modules', type=Transformer, required=False),
     ]
 )
@@ -92,10 +95,12 @@ def binary_lrsystem(config: ConfigValue, output_dir: Path) -> BinaryLRSystem:
     registry. See for example: `lir.config.lrsystem_architectures`.
 
     The config can contain:
-     - modules: module configuration for the pipeline
+     - pipeline: module configuration for the pipeline
+     - modules: deprecated alias for `pipeline`
      - intermediate_output: boolean flag to determine whether to use logging pipeline as default
 
-    If any other fields are present, an exception is raised.
+    The fields ``pipeline`` and ``modules`` are mutually exclusive. If any other fields are present, an exception is
+    raised.
 
     Parameters
     ----------
@@ -109,7 +114,20 @@ def binary_lrsystem(config: ConfigValue, output_dir: Path) -> BinaryLRSystem:
     BinaryLRSystem
         Configured binary LR system.
     """
-    pipeline = parse_module(pop_field(config, 'modules'), output_dir, default_method=parse_default_pipeline(config))
+    if 'modules' in config:
+        if 'pipeline' in config:
+            raise YamlParseError(config.context, 'fields `pipeline` and `modules` are mutually exclusive')
+        warnings.warn(
+            f'{".".join(config.context)}: `modules` is deprecated and will be removed in a future version; '
+            'use `pipeline` instead',
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        pipeline_config = pop_field(config, 'modules')
+    else:
+        pipeline_config = pop_field(config, 'pipeline')
+
+    pipeline = parse_module(pipeline_config, output_dir, default_method=parse_default_pipeline(config))
     check_is_empty(config)
     return BinaryLRSystem(pipeline)
 

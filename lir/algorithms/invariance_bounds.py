@@ -108,7 +108,7 @@ def calculate_invariance_bounds(
         llr_threshold = np.arange(*llr_threshold_range, step_size)
 
     # calculate the two delta functions
-    sanitized_llrdata = LLRData(features=sanitized_llrs, hypothesis=y)
+    sanitized_llrdata = LLRData(features=sanitized_llrs.reshape(-1, 1), hypothesis=y)
     delta_low, delta_high = calculate_invariance_delta_functions(sanitized_llrdata, llr_threshold)
 
     # find the LLRs closest to LLR=0 where the functions become negative & convert them to LRs

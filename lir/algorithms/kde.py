@@ -263,4 +263,4 @@ class KDECalibrator(Transformer):
         llrs_output[finite_llrs_index] = log10_compensator + log10_dif
 
         probabilities = np.stack([p0, p1], axis=1)
-        return instances.replace(features=llrs_output, probabilities=probabilities)
+        return instances.replace(features=llrs_output.reshape(-1, 1), probabilities=probabilities)
